@@ -120,7 +120,7 @@ export function BriefBuilder() {
 
   return (
     <section id="brief" className="brief-section section-wrap" aria-labelledby="brief-title">
-      <div className="brief-heading"><p className="section-index">04 / TELL ME WHAT YOU NEED</p><h2 id="brief-title">A few good questions.<br /><em>A better first step.</em></h2><p>Tell me what you have in mind. Your answers shape the project summary as you go.</p></div>
+      <div className="brief-heading"><p className="section-index">START A PROJECT</p><h2 id="brief-title">Start a project</h2><p>Answer a few questions and see the project summary take shape as you go.</p></div>
       <div className="brief-layout">
         <div className="brief-form-panel glass-card">
           <StepProgress step={step} />

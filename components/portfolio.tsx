@@ -1,165 +1,45 @@
 'use client'
 
 import Image from 'next/image'
-import { useEffect, useState } from 'react'
-import { ArrowDown, ArrowRight, ArrowUpRight, Check, Menu, X } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
+import { ArrowRight, ArrowUpRight, Menu, X } from 'lucide-react'
 import { BriefBuilder } from '@/components/brief-builder'
 import { SelectedWork } from '@/components/selected-work'
-import { CapabilityExplorer, ConsentNotice, FounderFaqContact, Pricing, ProcessAndStandards, SystemsAndArchitecture } from '@/components/portfolio-sections'
+import { ProductShowcase } from '@/components/product-showcase'
+import { AboutSection, ConsentNotice, ContactSection, EngineeringSection, FaqSection, HowItWorks, Pricing } from '@/components/site-sections'
 
 const whatsapp = 'https://wa.me/2348165212254?text=Hello%20Swift%20Digital%20Services%2C%20I%27d%20like%20to%20discuss%20a%20website'
-const navItems = [
-  { label: 'Work', href: '#work' },
-  { label: 'Systems', href: '#systems' },
-  { label: 'Build ideas', href: '#products' },
-  { label: 'Start a project', href: '#brief' },
-]
+const navItems = [{label:'Work',href:'#work'},{label:'Products',href:'#products'},{label:'Engineering',href:'#systems'},{label:'Pricing',href:'#pricing'}]
 
-function BrandLockup({ compact = false }: { compact?: boolean }) {
-  return (
-    <a className={`brand-lockup ${compact ? 'brand-lockup-compact' : ''}`} href="#top" aria-label="Swift Digital Services home">
-      <Image className="brand-mark" src="/swift-mark-512.png" alt="" width={52} height={52} priority />
-      <span className="brand-copy">
-        <span className="brand-name">SWIFT DIGITAL SERVICES</span>
-        <span className="brand-tagline">BUILDING FAST AND RELIABLE SOLUTIONS.</span>
-      </span>
-    </a>
-  )
-}
+function Brand() { return <a className="brand" href="#top" aria-label="Swift Digital Services home"><Image src="/swift-mark-512.png" alt="" width={42} height={42} priority/><span><strong>Swift Digital</strong><small>Independent software studio</small></span></a> }
 
 function SiteHeader() {
-  const [menuOpen, setMenuOpen] = useState(false)
-
-  useEffect(() => {
-    if (!menuOpen) return
-    const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setMenuOpen(false)
+  const [open,setOpen]=useState(false)
+  const toggleRef=useRef<HTMLButtonElement>(null)
+  useEffect(()=>{
+    if(!open)return
+    const focusable=()=>Array.from(document.querySelectorAll<HTMLElement>('.mobile-drawer a, .mobile-drawer button')).filter((item)=>!item.hasAttribute('disabled'))
+    const onKey=(event:KeyboardEvent)=>{
+      if(event.key==='Escape'){setOpen(false);toggleRef.current?.focus()}
+      if(event.key==='Tab'){const items=focusable();if(!items.length)return;if(event.shiftKey&&document.activeElement===items[0]){event.preventDefault();items.at(-1)?.focus()}else if(!event.shiftKey&&document.activeElement===items.at(-1)){event.preventDefault();items[0].focus()}}
     }
-    document.addEventListener('keydown', closeOnEscape)
-    document.body.style.overflow = 'hidden'
-    return () => {
-      document.removeEventListener('keydown', closeOnEscape)
-      document.body.style.overflow = ''
-    }
-  }, [menuOpen])
-
-  return (
-    <header className="site-header">
-      <BrandLockup compact />
-      <nav className="desktop-nav" aria-label="Main navigation">
-        {navItems.map((item) => <a key={item.href} href={item.href}>{item.label}</a>)}
-      </nav>
-      <a className="header-cta" href={whatsapp} target="_blank" rel="noreferrer">
-        Let&apos;s talk <ArrowUpRight aria-hidden="true" />
-      </a>
-      <button className="menu-toggle" type="button" aria-label={menuOpen ? 'Close navigation' : 'Open navigation'} aria-expanded={menuOpen} aria-controls="mobile-navigation" onClick={() => setMenuOpen((open) => !open)}>
-        {menuOpen ? <X aria-hidden="true" /> : <Menu aria-hidden="true" />}
-      </button>
-      {menuOpen && (
-        <div className="mobile-navigation" id="mobile-navigation" role="dialog" aria-modal="true" aria-label="Mobile navigation">
-          <div className="mobile-navigation-header"><BrandLockup compact /><button type="button" className="icon-button" aria-label="Close navigation" onClick={() => setMenuOpen(false)}><X aria-hidden="true" /></button></div>
-          <nav aria-label="Mobile navigation links">
-            {navItems.map((item, index) => <a key={item.href} href={item.href} onClick={() => setMenuOpen(false)}><span>0{index + 1}</span>{item.label}<ArrowUpRight aria-hidden="true" /></a>)}
-          </nav>
-          <a className="button button-primary mobile-nav-cta" href={whatsapp} target="_blank" rel="noreferrer"><span>Discuss a project</span><ArrowUpRight aria-hidden="true" /></a>
-        </div>
-      )}
-    </header>
-  )
-}
-
-function BuildConsole() {
-  return (
-    <aside className="build-console" aria-label="Example project build status">
-      <div className="console-topline"><span className="console-pulse" /><span>BUILD SESSION / 001</span><span className="console-live">LIVE PREVIEW</span></div>
-      <div className="console-body">
-        <p className="console-kicker">CURRENTLY SHAPING</p>
-        <p className="console-project">A better stay,<br /><span>one tap away.</span></p>
-        <div className="console-spec"><span>01</span><span>Room discovery</span><Check aria-hidden="true" /></div>
-        <div className="console-spec"><span>02</span><span>WhatsApp reservations</span><Check aria-hidden="true" /></div>
-        <div className="console-spec console-spec-active"><span>03</span><span>Responsive experience</span><span className="console-loading" aria-label="In progress" /></div>
-        <div className="console-progress" role="img" aria-label="Decorative build progress: 72 percent"><span /></div>
-        <div className="console-foot"><span>DESIGN SYSTEM</span><span>72%</span></div>
-      </div>
-      <span className="console-orbit orbit-one" aria-hidden="true" />
-      <span className="console-orbit orbit-two" aria-hidden="true" />
-    </aside>
-  )
+    document.addEventListener('keydown',onKey);document.body.style.overflow='hidden';return()=>{document.removeEventListener('keydown',onKey);document.body.style.overflow=''}
+  },[open])
+  return <header className="site-header"><Brand/><nav className="desktop-nav" aria-label="Main navigation">{navItems.map(item=><a key={item.href} href={item.href}>{item.label}</a>)}</nav><a className="header-cta" href={whatsapp} target="_blank" rel="noreferrer">Let&apos;s talk <ArrowUpRight/></a><button ref={toggleRef} className="menu-toggle" type="button" aria-label={open?'Close navigation':'Open navigation'} aria-expanded={open} aria-controls="mobile-drawer" onClick={()=>setOpen(!open)}>{open?<X/>:<Menu/>}</button>{open&&<div className="mobile-drawer" id="mobile-drawer" role="dialog" aria-modal="true" aria-label="Mobile navigation"><div className="drawer-top"><Brand/><button className="icon-button" onClick={()=>setOpen(false)} aria-label="Close navigation"><X/></button></div><nav aria-label="Mobile navigation links">{navItems.map((item,index)=><a key={item.href} href={item.href} onClick={()=>setOpen(false)}><span>0{index+1}</span>{item.label}<ArrowUpRight/></a>)}</nav><a className="button button-primary" href="#brief" onClick={()=>setOpen(false)}>Start a project <ArrowRight/></a></div>}</header>
 }
 
 function Hero() {
-  const [wordIndex, setWordIndex] = useState(0)
-  const rotatingWords = ['websites', 'web apps', 'systems', 'automations']
-
-  useEffect(() => {
-    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    if (reducedMotion) return
-    const timer = window.setInterval(() => setWordIndex((index) => (index + 1) % rotatingWords.length), 3200)
-    return () => window.clearInterval(timer)
-  }, [rotatingWords.length])
-
-  return (
-    <section className="hero section-wrap" aria-labelledby="hero-title">
-      <div className="hero-copy">
-        <div className="hero-intro"><span className="availability-dot" /><span>INDEPENDENT SOFTWARE STUDIO</span><span className="hero-location">KADUNA, NIGERIA</span></div>
-        <h1 id="hero-title">Fast, reliable <span className="hero-rotating" aria-live="polite">{rotatingWords[wordIndex]}</span><br />for businesses ready to <em>move.</em></h1>
-        <p className="hero-description">I build websites and software for Nigerian businesses. WhatsApp booking and ordering come built in, so the next enquiry lands where you can act on it.</p>
-        <div className="hero-actions">
-          <a className="button button-primary" href="#brief"><span>Start a project</span><ArrowRight aria-hidden="true" /></a>
-          <a className="button button-quiet" href={whatsapp} target="_blank" rel="noreferrer"><span>Chat on WhatsApp</span><ArrowUpRight aria-hidden="true" /></a>
-        </div>
-        <div className="hero-proof"><span>WEB DESIGN &amp; DEVELOPMENT</span><span className="proof-rule" /><span>WORKING ACROSS NIGERIA</span></div>
-      </div>
-      <div className="hero-stage">
-        <div className="hero-mark-glow" aria-hidden="true" />
-        <div className="hero-brand"><BrandLockup /></div>
-        <BuildConsole />
-        <div className="hero-float-card"><span className="float-card-icon"><Check aria-hidden="true" /></span><span><strong>Built to move people forward</strong><small>Clear path from first look to enquiry</small></span></div>
-        <span className="hero-coordinate">10°31&apos;N 7°26&apos;E</span>
-      </div>
-      <a className="hero-scroll" href="#work"><span>SCROLL TO EXPLORE</span><ArrowDown aria-hidden="true" /></a>
-    </section>
-  )
+  const stageRef=useRef<HTMLDivElement>(null)
+  useEffect(()=>{
+    const stage=stageRef.current
+    if(!stage||window.matchMedia('(prefers-reduced-motion: reduce)').matches||window.matchMedia('(max-width: 767px)').matches)return
+    const move=(event:PointerEvent)=>{const rect=stage.getBoundingClientRect();const x=(event.clientX-rect.left)/rect.width-.5;const y=(event.clientY-rect.top)/rect.height-.5;stage.style.setProperty('--move-x',`${x*8}px`);stage.style.setProperty('--move-y',`${y*8}px`)}
+    const reset=()=>{stage.style.setProperty('--move-x','0px');stage.style.setProperty('--move-y','0px')}
+    stage.addEventListener('pointermove',move);stage.addEventListener('pointerleave',reset);return()=>{stage.removeEventListener('pointermove',move);stage.removeEventListener('pointerleave',reset)}
+  },[])
+  return <section className="hero section-wrap" aria-labelledby="hero-title"><div className="hero-copy"><p className="eyebrow">Independent software studio, Kaduna</p><h1 id="hero-title">Websites and software that turn visitors into customers.</h1><p className="hero-description">I build fast, reliable websites and business systems for Nigerian companies, with WhatsApp booking and ordering built in.</p><div className="hero-actions"><a className="button button-primary" href="#brief">Start a project <ArrowRight/></a><a className="button button-secondary" href={whatsapp} target="_blank" rel="noreferrer">Chat on WhatsApp <ArrowUpRight/></a></div><p className="hero-subline">Websites, web apps and business systems for Nigerian companies.</p></div><div className="hero-visual" ref={stageRef} aria-label="Screenshots of Swift Digital projects"><div className="hero-browser"><div className="browser-chrome"><span className="window-dots"><i/><i/><i/></span><span className="browser-address">engracia-black.vercel.app</span><span className="browser-arrow">↗</span></div><div className="browser-image"><Image src="/work/villa-engracia-desktop.png" alt="Villa Engracia Suites desktop website" fill priority sizes="(max-width: 767px) 100vw, 55vw"/></div></div><div className="hero-phone hero-phone-kace"><Image src="/work/kace-mobile.png" alt="Kacé mobile website" fill sizes="155px"/></div><div className="hero-phone hero-phone-btc"><Image src="/work/btc-essential-mobile.png" alt="BTC Essential mobile storefront" fill sizes="155px"/></div></div></section>
 }
 
-function IntroReveal() {
-  const [visible, setVisible] = useState(false)
-  useEffect(() => {
-    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    if (reducedMotion || sessionStorage.getItem('swift-intro-seen')) return
-    setVisible(true)
-    sessionStorage.setItem('swift-intro-seen', '1')
-    const timer = window.setTimeout(() => setVisible(false), 1350)
-    return () => window.clearTimeout(timer)
-  }, [])
+function IntroReveal(){const[visible,setVisible]=useState(false);useEffect(()=>{if(window.matchMedia('(prefers-reduced-motion: reduce)').matches||sessionStorage.getItem('swift-intro-seen'))return;setVisible(true);sessionStorage.setItem('swift-intro-seen','1');const timer=window.setTimeout(()=>setVisible(false),900);return()=>window.clearTimeout(timer)},[]);return visible?<div className="intro-reveal" aria-hidden="true"><span className="intro-s">S</span><span className="intro-d">D</span></div>:null}
 
-  if (!visible) return null
-  return <div className="intro-reveal" aria-hidden="true"><div className="intro-lockup"><span className="intro-mark"><Image className="intro-mark-half intro-mark-s" src="/swift-mark-S.png" alt="" width={112} height={112} priority /><Image className="intro-mark-half intro-mark-d" src="/swift-mark-D.png" alt="" width={112} height={112} priority /></span><span>SWIFT DIGITAL SERVICES</span><small>BUILDING FAST AND RELIABLE SOLUTIONS.</small></div></div>
-}
-
-export function Portfolio() {
-  return (
-    <>
-      <div className="background-scene" aria-hidden="true"><span className="ambient-orb ambient-cyan" /><span className="ambient-orb ambient-orange" /><span className="ambient-orb ambient-blue" /></div>
-      <IntroReveal />
-      <SiteHeader />
-      <main id="top">
-        <Hero />
-        <SelectedWork />
-        <CapabilityExplorer />
-        <BriefBuilder />
-        <SystemsAndArchitecture />
-        <ProcessAndStandards />
-        <Pricing />
-        <FounderFaqContact />
-      </main>
-      <footer className="site-footer section-wrap">
-        <BrandLockup compact />
-        <p>Independent studio, Kaduna. Building fast and reliable solutions.</p>
-        <nav className="footer-links" aria-label="Footer navigation"><a href="#work">Work</a><a href="#products">Build ideas</a><a href="#pricing">Pricing</a><a href="#contact">Contact</a><a href="https://github.com/Olajide274" target="_blank" rel="noreferrer">GitHub <ArrowUpRight aria-hidden="true" /></a><a href="https://www.linkedin.com/in/michael-olajide-david-b27859383" target="_blank" rel="noreferrer">LinkedIn <ArrowUpRight aria-hidden="true" /></a><a href="https://wa.me/2348165212254" target="_blank" rel="noreferrer">WhatsApp <ArrowUpRight aria-hidden="true" /></a><a href="mailto:swiftdigitalservices00@gmail.com">Email <ArrowUpRight aria-hidden="true" /></a><a href="/privacy">Privacy Policy</a><a href="/terms">Terms & Conditions</a><a href="/cookies">Cookie Policy</a><a href="#top">Back to top</a></nav>
-        <ConsentNotice />
-        <span className="copyright">© 2026 Swift Digital Services</span>
-      </footer>
-    </>
-  )
-}
+export function Portfolio(){return <><IntroReveal/><SiteHeader/><main id="top"><Hero/><SelectedWork/><ProductShowcase/><EngineeringSection/><BriefBuilder/><HowItWorks/><Pricing/><AboutSection/><FaqSection/><ContactSection/></main><footer className="site-footer section-wrap"><Brand/><nav className="footer-links" aria-label="Footer navigation"><a href="#work">Work</a><a href="#products">Products</a><a href="#pricing">Pricing</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/cookies">Cookies</a><a href="mailto:swiftdigitalservices00@gmail.com">Email</a></nav><ConsentNotice/><span className="copyright">© 2026 Swift Digital Services</span></footer></>}
