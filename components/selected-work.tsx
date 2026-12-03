@@ -8,7 +8,7 @@ const projects = [
   { name: 'Kacé', label: 'Demo build', description: 'Collection-led tailoring brand with a shortlist and a request-a-design flow.', url: 'https://kace-demo.vercel.app', desktop: '/work/kace-desktop.png' },
   { name: 'Kaduna Homes', label: 'Demo build', description: 'Rental marketplace concept connecting owners, tenants and verified contractors.', url: 'https://kadunahomes.vercel.app', desktop: '/work/kaduna-homes-desktop.png' },
   { name: 'BTC Essential', label: 'Demo build', description: 'Online store with category filters, quick view, cart and pay-on-delivery checkout.', url: 'https://btc-essential.vercel.app', desktop: '/work/btc-essential-desktop.png' },
-  { name: 'Swift Digital Quote Tool', label: 'Own product', description: 'Questionnaire with a live website preview and a tailored price range.', url: 'https://swiftdigital.vercel.app', desktop: '/work/quote-tool-desktop.png' },
+  { name: 'Swift Digital Quote Tool', label: 'Own product', description: 'Questionnaire that collects project details before a scope discussion.', url: 'https://swiftdigital.vercel.app', desktop: '/work/quote-tool-desktop.png' },
 ]
 
 function BrowserFrame({ src, alt, mobile = false }: { src: string; alt: string; mobile?: boolean }) {
