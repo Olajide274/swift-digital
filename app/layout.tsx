@@ -37,7 +37,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en">
+    <html lang="en" className="bg-background">
       <body className={`${inter.variable} ${spaceGrotesk.variable} ${montserrat.variable} ${jetBrainsMono.variable}`}>
         {children}
       </body>
