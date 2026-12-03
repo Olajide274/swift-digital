@@ -1,40 +1,45 @@
-import { Analytics } from '@vercel/analytics/next'
-import { Geist, Instrument_Serif, Geist_Mono } from 'next/font/google'
+import { Inter, JetBrains_Mono, Montserrat, Space_Grotesk } from 'next/font/google'
 import type { Metadata, Viewport } from 'next'
 import './globals.css'
 
-const geist = Geist({ subsets: ['latin'], variable: '--font-geist', display: 'swap' })
-const instrumentSerif = Instrument_Serif({ subsets: ['latin'], weight: '400', style: ['normal', 'italic'], variable: '--font-instrument', display: 'swap' })
-const geistMono = Geist_Mono({ subsets: ['latin'], variable: '--font-geist-mono', display: 'swap' })
+const inter = Inter({ subsets: ['latin'], variable: '--font-inter', display: 'swap' })
+const spaceGrotesk = Space_Grotesk({ subsets: ['latin'], variable: '--font-space-grotesk', display: 'swap' })
+const montserrat = Montserrat({ subsets: ['latin'], variable: '--font-montserrat', display: 'swap' })
+const jetBrainsMono = JetBrains_Mono({ subsets: ['latin'], variable: '--font-jetbrains-mono', display: 'swap' })
 
 export const metadata: Metadata = {
-  title: 'Swift Digital Services | Websites for Nigerian businesses',
-  description: 'Web design and development in Kaduna, Nigeria. Fast business websites with WhatsApp booking and ordering built in.',
-  metadataBase: new URL('https://swiftdigital.vercel.app'),
-  openGraph: { title: 'Swift Digital Services', description: 'Websites that fill your inbox with customers.', type: 'website', images: [{ url: '/og-image.jpg', width: 1200, height: 630, alt: 'Swift Digital Services — Kaduna, Nigeria' }] },
-  twitter: { card: 'summary_large_image', title: 'Swift Digital Services', description: 'Websites that fill your inbox with customers.', images: ['/og-image.jpg'] },
+  title: 'Swift Digital Services | Websites and software for Nigerian businesses',
+  description: 'Building fast and reliable websites and software for Nigerian businesses. Based in Kaduna, working with clients across Nigeria.',
+  metadataBase: new URL('https://swiftdigitalservices.com.ng'),
+  openGraph: {
+    title: 'Swift Digital Services | Websites and software for Nigerian businesses',
+    description: 'Building fast and reliable solutions for Nigerian businesses.',
+    type: 'website',
+    images: [{ url: '/swift-mark.png', alt: 'Swift Digital Services mark' }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Swift Digital Services | Websites and software for Nigerian businesses',
+    description: 'Building fast and reliable solutions for Nigerian businesses.',
+    images: ['/swift-mark.png'],
+  },
   generator: 'Next.js',
   icons: {
-    icon: '/swift-digital-favicon.jpg',
-    apple: '/swift-digital-favicon.jpg',
+    icon: '/swift-mark-512.png',
+    apple: '/swift-mark-512.png',
   },
 }
 
 export const viewport: Viewport = {
-  colorScheme: 'light',
-  themeColor: '#F3EEE4',
+  colorScheme: 'dark',
+  themeColor: '#04070D',
 }
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode
-}>) {
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en">
-      <body className={`${geist.variable} ${instrumentSerif.variable} ${geistMono.variable} antialiased`}>
+      <body className={`${inter.variable} ${spaceGrotesk.variable} ${montserrat.variable} ${jetBrainsMono.variable}`}>
         {children}
-        {process.env.NODE_ENV === 'production' && <Analytics />}
       </body>
     </html>
   )
