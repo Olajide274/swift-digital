@@ -9,18 +9,18 @@ const jetBrainsMono = JetBrains_Mono({ subsets: ['latin'], variable: '--font-jet
 
 export const metadata: Metadata = {
   title: 'Swift Digital Services | Websites and software for Nigerian businesses',
-  description: 'Building fast and reliable websites and software for Nigerian businesses. Based in Kaduna, working with clients across Nigeria.',
+  description: 'We build fast and reliable websites and software for Nigerian businesses. Based in Kaduna, we work with clients across Nigeria.',
   metadataBase: new URL('https://swiftdigitalservices.com.ng'),
   openGraph: {
     title: 'Swift Digital Services | Websites and software for Nigerian businesses',
-    description: 'Building fast and reliable solutions for Nigerian businesses.',
+    description: 'We build fast and reliable digital solutions for Nigerian businesses.',
     type: 'website',
     images: [{ url: '/swift-mark.png', alt: 'Swift Digital Services mark' }],
   },
   twitter: {
     card: 'summary_large_image',
     title: 'Swift Digital Services | Websites and software for Nigerian businesses',
-    description: 'Building fast and reliable solutions for Nigerian businesses.',
+    description: 'We build fast and reliable digital solutions for Nigerian businesses.',
     images: ['/swift-mark.png'],
   },
   generator: 'Next.js',
@@ -32,7 +32,7 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   colorScheme: 'dark',
-  themeColor: '#04070D',
+  themeColor: '#0A0A0B',
 }
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
