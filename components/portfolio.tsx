@@ -1,8 +1,9 @@
 'use client'
 
 import Image from 'next/image'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type MouseEvent } from 'react'
 import { ArrowRight, ArrowUpRight, Menu, X } from 'lucide-react'
+import { BrandLockup } from '@/components/brand-lockup'
 import { BriefBuilder } from '@/components/brief-builder'
 import { SelectedWork } from '@/components/selected-work'
 import { ProductShowcase } from '@/components/product-showcase'
@@ -11,21 +12,120 @@ import { AboutSection, ConsentNotice, ContactSection, EngineeringSection, FaqSec
 const whatsapp = 'https://wa.me/2348165212254?text=Hello%20Swift%20Digital%20Services%2C%20I%27d%20like%20to%20discuss%20a%20website'
 const navItems = [{label:'Work',href:'#work'},{label:'Products',href:'#products'},{label:'Engineering',href:'#systems'},{label:'Pricing',href:'#pricing'}]
 
-function Brand() { return <a className="brand" href="#top" aria-label="Swift Digital Services home"><Image src="/swift-mark-512.png" alt="" width={42} height={42} priority/><span><strong>Swift Digital</strong><small>Independent software studio</small></span></a> }
-
 function SiteHeader() {
-  const [open,setOpen]=useState(false)
-  const toggleRef=useRef<HTMLButtonElement>(null)
-  useEffect(()=>{
-    if(!open)return
-    const focusable=()=>Array.from(document.querySelectorAll<HTMLElement>('.mobile-drawer a, .mobile-drawer button')).filter((item)=>!item.hasAttribute('disabled'))
-    const onKey=(event:KeyboardEvent)=>{
-      if(event.key==='Escape'){setOpen(false);toggleRef.current?.focus()}
-      if(event.key==='Tab'){const items=focusable();if(!items.length)return;if(event.shiftKey&&document.activeElement===items[0]){event.preventDefault();items.at(-1)?.focus()}else if(!event.shiftKey&&document.activeElement===items.at(-1)){event.preventDefault();items[0].focus()}}
+  const [open, setOpen] = useState(false)
+  const [activeSection, setActiveSection] = useState('')
+  const toggleRef = useRef<HTMLButtonElement>(null)
+  const closeRef = useRef<HTMLButtonElement>(null)
+  const wasOpenRef = useRef(false)
+
+  const closeDrawer = () => {
+    setOpen(false)
+    toggleRef.current?.focus()
+  }
+
+  const visitSection = (event: MouseEvent<HTMLAnchorElement>, href: string) => {
+    event.preventDefault()
+    closeDrawer()
+    window.setTimeout(() => {
+      const section = document.querySelector<HTMLElement>(href)
+      if (section) {
+        const top = section.getBoundingClientRect().top + window.scrollY - 64
+        window.scrollTo({ top, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
+      }
+      window.history.replaceState(null, '', href)
+    }, 210)
+  }
+
+  useEffect(() => {
+    if (!open) {
+      if (wasOpenRef.current && window.matchMedia('(max-width: 767px)').matches) toggleRef.current?.focus()
+      wasOpenRef.current = false
+      return
     }
-    document.addEventListener('keydown',onKey);document.body.style.overflow='hidden';return()=>{document.removeEventListener('keydown',onKey);document.body.style.overflow=''}
-  },[open])
-  return <header className="site-header"><Brand/><nav className="desktop-nav" aria-label="Main navigation">{navItems.map(item=><a key={item.href} href={item.href}>{item.label}</a>)}</nav><a className="header-cta" href={whatsapp} target="_blank" rel="noreferrer">Let&apos;s talk <ArrowUpRight/></a><button ref={toggleRef} className="menu-toggle" type="button" aria-label={open?'Close navigation':'Open navigation'} aria-expanded={open} aria-controls="mobile-drawer" onClick={()=>setOpen(!open)}>{open?<X/>:<Menu/>}</button>{open&&<div className="mobile-drawer" id="mobile-drawer" role="dialog" aria-modal="true" aria-label="Mobile navigation"><div className="drawer-top"><Brand/><button className="icon-button" onClick={()=>setOpen(false)} aria-label="Close navigation"><X/></button></div><nav aria-label="Mobile navigation links">{navItems.map((item,index)=><a key={item.href} href={item.href} onClick={()=>setOpen(false)}><span>0{index+1}</span>{item.label}<ArrowUpRight/></a>)}</nav><a className="button button-primary" href="#brief" onClick={()=>setOpen(false)}>Start a project <ArrowRight/></a></div>}</header>
+
+    wasOpenRef.current = true
+    const previousOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    closeRef.current?.focus()
+
+    const focusable = () => Array.from(document.querySelectorAll<HTMLElement>('#mobile-drawer a[href], #mobile-drawer button:not([disabled])'))
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.preventDefault()
+        closeDrawer()
+      }
+      if (event.key === 'Tab') {
+        const items = focusable()
+        if (!items.length) return
+        if (event.shiftKey && document.activeElement === items[0]) {
+          event.preventDefault()
+          items.at(-1)?.focus()
+        } else if (!event.shiftKey && document.activeElement === items.at(-1)) {
+          event.preventDefault()
+          items[0].focus()
+        }
+      }
+    }
+    document.addEventListener('keydown', onKeyDown)
+    return () => {
+      document.removeEventListener('keydown', onKeyDown)
+      document.body.style.overflow = previousOverflow
+    }
+  }, [open])
+
+  useEffect(() => {
+    const desktopBreakpoint = window.matchMedia('(min-width: 768px)')
+    const closeOnDesktop = () => {
+      if (desktopBreakpoint.matches && open) setOpen(false)
+    }
+    window.addEventListener('resize', closeOnDesktop)
+    return () => window.removeEventListener('resize', closeOnDesktop)
+  }, [open])
+
+  useEffect(() => {
+    const sections = navItems.map(({ href }) => document.querySelector<HTMLElement>(href)).filter((section): section is HTMLElement => Boolean(section))
+    if (!sections.length) return
+    const updateActiveSection = () => {
+      const current = sections.filter((section) => {
+        const bounds = section.getBoundingClientRect()
+        return bounds.top <= 64 && bounds.bottom > 64
+      }).at(-1)
+      setActiveSection(current ? `#${current.id}` : '')
+    }
+    window.addEventListener('scroll', updateActiveSection, { passive: true })
+    window.addEventListener('resize', updateActiveSection)
+    updateActiveSection()
+    return () => {
+      window.removeEventListener('scroll', updateActiveSection)
+      window.removeEventListener('resize', updateActiveSection)
+    }
+  }, [])
+
+  return (
+    <>
+    <header className="site-header">
+      <BrandLockup />
+      <nav className="desktop-nav hidden md:flex" aria-label="Main navigation">{navItems.map((item) => <a key={item.href} href={item.href}>{item.label}</a>)}</nav>
+      <a className="header-cta hidden md:inline-flex" href="#brief">Start a project <ArrowRight /></a>
+      <button ref={toggleRef} className="menu-toggle grid md:hidden" type="button" aria-label="Open navigation" aria-expanded={open} aria-controls="mobile-drawer" onClick={() => setOpen((value) => !value)}><Menu /></button>
+    </header>
+      <button className={`mobile-backdrop md:hidden${open ? ' is-open' : ''}`} type="button" aria-label="Dismiss navigation backdrop" tabIndex={-1} onClick={closeDrawer} />
+      <div className={`mobile-drawer md:hidden${open ? ' is-open' : ''}`} id="mobile-drawer" role="dialog" aria-modal="true" aria-label="Mobile navigation" aria-hidden={!open} inert={!open}>
+        <div className="drawer-top">
+          <BrandLockup />
+          <button ref={closeRef} className="icon-button" type="button" onClick={closeDrawer} aria-label="Close navigation"><X /></button>
+        </div>
+        <nav className="drawer-links" aria-label="Mobile navigation links">
+          {navItems.map((item) => <a key={item.href} className={activeSection === item.href ? 'is-active' : undefined} href={item.href} onClick={(event) => visitSection(event, item.href)}>{item.label}</a>)}
+        </nav>
+        <div className="drawer-footer">
+          <a className="button button-primary" href="#brief" onClick={(event) => visitSection(event, '#brief')}>Start a project <ArrowRight /></a>
+          <a className="button button-secondary" href={whatsapp} target="_blank" rel="noreferrer">Chat on WhatsApp <ArrowUpRight /></a>
+        </div>
+      </div>
+    </>
+  )
 }
 
 function Hero() {
@@ -37,9 +137,9 @@ function Hero() {
     const reset=()=>{stage.style.setProperty('--move-x','0px');stage.style.setProperty('--move-y','0px')}
     stage.addEventListener('pointermove',move);stage.addEventListener('pointerleave',reset);return()=>{stage.removeEventListener('pointermove',move);stage.removeEventListener('pointerleave',reset)}
   },[])
-  return <section className="hero section-wrap" aria-labelledby="hero-title"><div className="hero-copy"><p className="eyebrow">Independent software studio, Kaduna</p><h1 id="hero-title">Websites and software that turn visitors into customers.</h1><p className="hero-description">I build fast, reliable websites and business systems for Nigerian companies, with WhatsApp booking and ordering built in.</p><div className="hero-actions"><a className="button button-primary" href="#brief">Start a project <ArrowRight/></a><a className="button button-secondary" href={whatsapp} target="_blank" rel="noreferrer">Chat on WhatsApp <ArrowUpRight/></a></div><p className="hero-subline">Websites, web apps and business systems for Nigerian companies.</p></div><div className="hero-visual" ref={stageRef} aria-label="Screenshots of Swift Digital projects"><div className="hero-browser"><div className="browser-chrome"><span className="window-dots"><i/><i/><i/></span><span className="browser-address">engracia-black.vercel.app</span><span className="browser-arrow">↗</span></div><div className="browser-image"><Image src="/work/villa-engracia-desktop.png" alt="Villa Engracia Suites desktop website" fill priority sizes="(max-width: 767px) 100vw, 55vw"/></div></div><div className="hero-phone hero-phone-kace"><Image src="/work/kace-mobile.png" alt="Kacé mobile website" fill sizes="155px"/></div><div className="hero-phone hero-phone-btc"><Image src="/work/btc-essential-mobile.png" alt="BTC Essential mobile storefront" fill sizes="155px"/></div></div></section>
+  return <section className="hero section-wrap" aria-labelledby="hero-title"><div className="hero-copy"><p className="eyebrow">Software company, Kaduna</p><h1 id="hero-title">Websites and software that turn visitors into customers.</h1><p className="hero-description">We build reliable websites and business systems that help customers find, book and buy.</p><div className="hero-actions"><a className="button button-primary" href="#brief">Start a project <ArrowRight/></a><a className="button button-secondary" href={whatsapp} target="_blank" rel="noreferrer">Chat on WhatsApp <ArrowUpRight/></a></div><p className="hero-subline">Websites, web apps and business systems for Nigerian companies.</p></div><div className="hero-visual" ref={stageRef} aria-label="Screenshots of Swift Digital projects"><div className="hero-browser"><div className="browser-chrome"><span className="window-dots"><i/><i/><i/></span><span className="browser-address">engracia-black.vercel.app</span><span className="browser-arrow">↗</span></div><div className="browser-image"><Image src="/work/villa-engracia-desktop.png" alt="Villa Engracia Suites desktop website" fill priority sizes="(max-width: 767px) 100vw, 55vw"/></div></div><div className="hero-phone hero-phone-kace"><Image src="/work/kace-mobile.png" alt="Kacé mobile website" fill sizes="155px"/></div><div className="hero-phone hero-phone-btc"><Image src="/work/btc-essential-mobile.png" alt="BTC Essential mobile storefront" fill sizes="155px"/></div></div></section>
 }
 
 function IntroReveal(){const[visible,setVisible]=useState(false);useEffect(()=>{if(window.matchMedia('(prefers-reduced-motion: reduce)').matches||sessionStorage.getItem('swift-intro-seen'))return;setVisible(true);sessionStorage.setItem('swift-intro-seen','1');const timer=window.setTimeout(()=>setVisible(false),900);return()=>window.clearTimeout(timer)},[]);return visible?<div className="intro-reveal" aria-hidden="true"><span className="intro-s">S</span><span className="intro-d">D</span></div>:null}
 
-export function Portfolio(){return <><IntroReveal/><SiteHeader/><main id="top"><Hero/><SelectedWork/><ProductShowcase/><EngineeringSection/><BriefBuilder/><HowItWorks/><Pricing/><AboutSection/><FaqSection/><ContactSection/></main><footer className="site-footer section-wrap"><Brand/><nav className="footer-links" aria-label="Footer navigation"><a href="#work">Work</a><a href="#products">Products</a><a href="#pricing">Pricing</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/cookies">Cookies</a><a href="mailto:swiftdigitalservices00@gmail.com">Email</a></nav><ConsentNotice/><span className="copyright">© 2026 Swift Digital Services</span></footer></>}
+export function Portfolio(){return <><IntroReveal/><SiteHeader/><main id="top"><Hero/><SelectedWork/><ProductShowcase/><EngineeringSection/><BriefBuilder/><HowItWorks/><Pricing/><AboutSection/><FaqSection/><ContactSection/></main><footer className="site-footer section-wrap"><BrandLockup size="large"/><nav className="footer-links" aria-label="Footer navigation"><a href="#work">Work</a><a href="#products">Products</a><a href="#pricing">Pricing</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/cookies">Cookies</a><a href="mailto:swiftdigitalservices00@gmail.com">Email</a></nav><ConsentNotice/><span className="copyright">© 2026 Swift Digital Services, Kaduna. Building fast and reliable solutions.</span></footer></>}

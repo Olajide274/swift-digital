@@ -8,12 +8,12 @@ const whatsapp = 'https://wa.me/2348165212254?text=Hello%20Swift%20Digital%20Ser
 const standards = ['Clear access and role permissions', 'Validated inputs and safe error handling', 'Secure connections and careful data handling', 'Backups, performance and accessible interfaces']
 const faqs = [
   ['How long does a website take?', 'A few weeks is a useful starting point. Timing depends on the number of pages, how quickly content is ready and review speed.'],
-  ['What do you need from me?', 'A short business brief, your services and prices, photos or brand assets, and one person who can review decisions.'],
-  ['Do I need a domain or hosting?', 'No. I will explain the options and give you guidance before anything is purchased.'],
-  ['Can I update it myself?', 'Yes. We can agree which content areas you can update, and I will include a walkthrough.'],
+  ['What information do you need?', 'A short business brief, your services and prices, photos or brand assets, and one person who can review decisions.'],
+  ['Is a domain or hosting required?', 'No. We will explain the options and give you guidance before anything is purchased.'],
+  ['Can content be updated after launch?', 'Yes. We can agree which content areas you can update, and we will include a walkthrough.'],
   ['How do payments work?', 'Scope, price and payment stages are agreed in writing before work begins.'],
   ['Who owns the code?', 'Ownership and third-party components are set out in the project agreement. Project-specific deliverables transfer as described there once payments are complete.'],
-  ['How is my data protected?', 'Access controls, secure connections and careful handling are part of the build. The exact safeguards depend on the system and are documented before launch.'],
+  ['How will customer data be protected?', 'We use access controls, secure connections and careful handling of project information. The exact safeguards depend on the system and are documented before launch.'],
 ]
 
 function SectionHeading({ label, title, copy, id }: { label: string; title: string; copy: string; id?: string }) {
@@ -27,11 +27,11 @@ export function EngineeringSection() {
     ['CheckAm', 'Next.js · PostgreSQL', 'Lost and stolen phone checker', 'https://check-am-kappa.vercel.app'],
     ['1860 Travels ERP', 'Travel operations case study', 'Workflow design for travel operations', 'https://github.com/Olajide274/1860-travels-erp-case-study'],
   ]
-  return <section id="systems" className="section-wrap engineering-section" aria-labelledby="systems-title"><SectionHeading label="ENGINEERING SYSTEMS" title="Engineering systems" copy="A few examples of deeper product and workflow engineering." id="systems-title" /><div className="system-list">{systems.map(([name, stack, copy, href])=><a href={href} target="_blank" rel="noreferrer" className="system-item" key={name}><span><strong>{name}</strong><small>{stack}</small><p>{copy}</p></span><ArrowUpRight aria-hidden="true" /></a>)}</div><ul className="engineering-points">{standards.map((item)=><li key={item}><Check aria-hidden="true" />{item}</li>)}</ul></section>
+  return <section id="systems" className="section-wrap engineering-section" aria-labelledby="systems-title"><SectionHeading label="ENGINEERING SYSTEMS" title="Engineering systems" copy="These are the fundamentals we bring to every build." id="systems-title" /><div className="system-list">{systems.map(([name, stack, copy, href])=><a href={href} target="_blank" rel="noreferrer" className="system-item" key={name}><span><strong>{name}</strong><small>{stack}</small><p>{copy}</p></span><ArrowUpRight aria-hidden="true" /></a>)}</div><ul className="engineering-points">{standards.map((item)=><li key={item}><Check aria-hidden="true" />{item}</li>)}</ul></section>
 }
 
 export function HowItWorks() {
-  const steps = [['01','Talk about the goal','Share what the business needs to make easier.'],['02','Agree on the scope','Set priorities, content, budget and timeline in writing.'],['03','Build and review','Review a working direction and give feedback as the product takes shape.'],['04','Launch and support','Go live with a handover and a clear support plan.']]
+  const steps = [['01','Talk about the goal','Tell us what your business needs.'],['02','Agree on the scope','We set priorities, content, budget and timeline in writing.'],['03','Build and review','We share a working direction and refine it with your feedback.'],['04','Launch and support','We launch with a handover and a clear support plan.']]
   return <section id="process" className="section-wrap process-section" aria-labelledby="process-title"><SectionHeading label="THE PROCESS" title="How it works" copy="A straightforward process, from the first conversation through launch." id="process-title" /><div className="process-grid">{steps.map(([number,title,copy])=><article className="process-card" key={number}><span>{number}</span><h3>{title}</h3><p>{copy}</p></article>)}</div></section>
 }
 
@@ -41,7 +41,7 @@ export function Pricing() {
 }
 
 export function AboutSection() {
-  return <section id="about" className="section-wrap about-section" aria-labelledby="about-title"><div className="about-photo"><Image src="/images/michael-olajide-david-clear.png" alt="Michael Olajide David, founder of Swift Digital Services" width={480} height={480} sizes="(max-width: 767px) 70vw, 360px" /></div><div className="about-copy"><p className="eyebrow">ABOUT THE FOUNDER</p><h2 id="about-title">About the founder</h2><p className="about-name">Michael Olajide David</p><p>Independent software studio, Kaduna. I build websites and business systems for Nigerian companies, combining a practical engineering background with a focus on clear everyday workflows.</p><p>I studied Physics with Electronics at AFIT and work across client projects and software products.</p><div className="about-links"><a href="https://www.linkedin.com/in/michael-olajide-david-b27859383" target="_blank" rel="noreferrer">LinkedIn <ArrowUpRight /></a><a href="https://github.com/Olajide274" target="_blank" rel="noreferrer">GitHub <ArrowUpRight /></a><a href="https://michael-olajide-portfolio.vercel.app" target="_blank" rel="noreferrer">Engineering portfolio <ArrowUpRight /></a></div></div></section>
+  return <section id="about" className="section-wrap about-section" aria-labelledby="about-title"><div className="about-photo"><Image src="/images/michael-olajide-david-clear.png" alt="Michael Olajide David, founder of Swift Digital Services" width={480} height={480} sizes="(max-width: 767px) 70vw, 360px" /></div><div className="about-copy"><p className="eyebrow">ABOUT THE FOUNDER</p><h2 id="about-title">About the founder</h2><p className="about-name">Michael Olajide David</p><p>Michael Olajide David is the founder of Swift Digital Services and a full-stack developer based in Kaduna. His background is a BSc in Physics with Electronics from AFIT, and he leads the engineering on every build.</p><div className="about-links"><a href="https://www.linkedin.com/in/michael-olajide-david-b27859383" target="_blank" rel="noreferrer">LinkedIn <ArrowUpRight /></a><a href="https://github.com/Olajide274" target="_blank" rel="noreferrer">GitHub <ArrowUpRight /></a><a href="https://michael-olajide-portfolio.vercel.app" target="_blank" rel="noreferrer">Engineering portfolio <ArrowUpRight /></a></div></div></section>
 }
 
 export function FaqSection() {
@@ -49,7 +49,7 @@ export function FaqSection() {
 }
 
 export function ContactSection() {
-  return <section id="contact" className="section-wrap contact-section" aria-labelledby="contact-title"><div><p className="eyebrow">CONTACT</p><h2 id="contact-title">Contact</h2><p>Tell me what you need to build. I will get back to you and we can agree on the next step.</p></div><div className="contact-actions"><a className="button button-primary" href={whatsapp} target="_blank" rel="noreferrer"><MessageCircle aria-hidden="true"/> Chat on WhatsApp <ArrowUpRight aria-hidden="true"/></a><a className="contact-email" href="mailto:swiftdigitalservices00@gmail.com">swiftdigitalservices00@gmail.com</a></div></section>
+  return <section id="contact" className="section-wrap contact-section" aria-labelledby="contact-title"><div><p className="eyebrow">CONTACT</p><h2 id="contact-title">Contact</h2><p>Tell us what you need to build. We&apos;ll review this and reply with scope and a quote.</p></div><div className="contact-actions"><a className="button button-primary" href={whatsapp} target="_blank" rel="noreferrer"><MessageCircle aria-hidden="true"/> Chat on WhatsApp <ArrowUpRight aria-hidden="true"/></a><a className="contact-email" href="mailto:swiftdigitalservices00@gmail.com">swiftdigitalservices00@gmail.com</a></div></section>
 }
 
 export function ConsentNotice() {
