@@ -39,7 +39,7 @@ function SiteHeader() {
 
   useEffect(() => {
     if (!open) {
-      if (wasOpenRef.current) toggleRef.current?.focus()
+      if (wasOpenRef.current && window.matchMedia('(max-width: 767px)').matches) toggleRef.current?.focus()
       wasOpenRef.current = false
       return
     }
@@ -75,11 +75,9 @@ function SiteHeader() {
   }, [open])
 
   useEffect(() => {
+    const desktopBreakpoint = window.matchMedia('(min-width: 768px)')
     const closeOnDesktop = () => {
-      if (window.innerWidth >= 1024 && open) {
-        setOpen(false)
-        document.body.style.overflow = ''
-      }
+      if (desktopBreakpoint.matches && open) setOpen(false)
     }
     window.addEventListener('resize', closeOnDesktop)
     return () => window.removeEventListener('resize', closeOnDesktop)
@@ -108,12 +106,12 @@ function SiteHeader() {
     <>
     <header className="site-header">
       <BrandLockup />
-      <nav className="desktop-nav" aria-label="Main navigation">{navItems.map((item) => <a key={item.href} href={item.href}>{item.label}</a>)}</nav>
-      <a className="header-cta" href="#brief">Start a project <ArrowRight /></a>
-      <button ref={toggleRef} className="menu-toggle" type="button" aria-label="Open navigation" aria-expanded={open} aria-controls="mobile-drawer" onClick={() => setOpen((value) => !value)}><Menu /></button>
+      <nav className="desktop-nav hidden md:flex" aria-label="Main navigation">{navItems.map((item) => <a key={item.href} href={item.href}>{item.label}</a>)}</nav>
+      <a className="header-cta hidden md:inline-flex" href="#brief">Start a project <ArrowRight /></a>
+      <button ref={toggleRef} className="menu-toggle grid md:hidden" type="button" aria-label="Open navigation" aria-expanded={open} aria-controls="mobile-drawer" onClick={() => setOpen((value) => !value)}><Menu /></button>
     </header>
-      <button className={`mobile-backdrop${open ? ' is-open' : ''}`} type="button" aria-label="Dismiss navigation backdrop" tabIndex={-1} onClick={closeDrawer} />
-      <div className={`mobile-drawer${open ? ' is-open' : ''}`} id="mobile-drawer" role="dialog" aria-modal="true" aria-label="Mobile navigation" aria-hidden={!open} inert={!open}>
+      <button className={`mobile-backdrop md:hidden${open ? ' is-open' : ''}`} type="button" aria-label="Dismiss navigation backdrop" tabIndex={-1} onClick={closeDrawer} />
+      <div className={`mobile-drawer md:hidden${open ? ' is-open' : ''}`} id="mobile-drawer" role="dialog" aria-modal="true" aria-label="Mobile navigation" aria-hidden={!open} inert={!open}>
         <div className="drawer-top">
           <BrandLockup />
           <button ref={closeRef} className="icon-button" type="button" onClick={closeDrawer} aria-label="Close navigation"><X /></button>
