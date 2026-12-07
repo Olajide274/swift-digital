@@ -1,7 +1,10 @@
 'use client'
 
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
+import { AnimatePresence, m, useReducedMotion } from 'framer-motion'
 import { ArrowRight, Bell, CalendarDays, Check, CircleUserRound, CreditCard, FileText, LayoutDashboard, Package, Play, Search, Users, X } from 'lucide-react'
+import { Reveal } from '@/components/motion'
+import { motionTokens } from '@/lib/motion'
 
 type Product = { name: string; org: string; detail: string; features: string[]; tabs: string[]; kind: string; nav: string[]; title: string; action: string }
 const products: Product[] = [
@@ -88,6 +91,7 @@ function AppWindow({ product, tab, large = false }: { product: Product; tab: num
 }
 function ProductDialog({ product, onClose }: { product: Product; onClose: () => void }) {
   const [tab, setTab] = useState(0)
+  const reduceMotion = useReducedMotion()
   const dialogRef = useRef<HTMLDivElement>(null)
   useEffect(() => {
     const previous = document.activeElement as HTMLElement | null
@@ -105,11 +109,11 @@ function ProductDialog({ product, onClose }: { product: Product; onClose: () => 
     document.body.style.overflow = 'hidden'
     return () => { document.removeEventListener('keydown', handleKey); document.body.style.overflow = ''; previous?.focus() }
   }, [onClose])
-  return <div className="product-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose() }}><div className="product-dialog" role="dialog" aria-modal="true" aria-labelledby="dialog-title" tabIndex={-1} ref={dialogRef}>
+  return <m.div className="product-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose() }} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: reduceMotion ? motionTokens.duration.fast : motionTokens.duration.modal }}><m.div className="product-dialog" role="dialog" aria-modal="true" aria-labelledby="dialog-title" tabIndex={-1} ref={dialogRef} initial={{ opacity: 0, scale: reduceMotion ? 1 : 0.97 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: reduceMotion ? 1 : 0.97 }} transition={{ duration: reduceMotion ? motionTokens.duration.fast : motionTokens.duration.modal, ease: motionTokens.ease }}>
     <header className="product-dialog-header"><div><span className="eyebrow">CONCEPT UI · SAMPLE DATA</span><h2 id="dialog-title">{product.name}</h2></div><button className="icon-button" onClick={onClose} aria-label="Close mockup"><X /></button></header>
     <div className="mock-tabs" role="tablist" aria-label={`${product.name} screens`}>{product.tabs.map((label,index)=><button role="tab" aria-selected={tab===index} className={tab===index?'active':''} key={label} onClick={()=>setTab(index)}>{label}</button>)}</div>
-    <AppWindow product={product} tab={tab} large />
-  </div></div>
+    <AnimatePresence mode="wait" initial={false}><m.div key={tab} initial={{ opacity: 0, x: reduceMotion ? 0 : 8 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: reduceMotion ? 0 : -8 }} transition={{ duration: reduceMotion ? motionTokens.duration.fast : motionTokens.duration.base, ease: motionTokens.ease }}><AppWindow product={product} tab={tab} large /></m.div></AnimatePresence>
+  </m.div></m.div>
 }
 
 export function ProductShowcase() {
@@ -117,11 +121,11 @@ export function ProductShowcase() {
   const closeDialog = useCallback(() => setActive(null), [])
   const requestProduct = (name: string) => { window.dispatchEvent(new CustomEvent('swift:brief-type', { detail: name })); document.getElementById('brief')?.scrollIntoView({ behavior: 'smooth' }) }
   return <section id="products" className="section-wrap products-section" aria-labelledby="products-title">
-    <div className="section-heading"><p className="eyebrow">PRODUCTS WE CAN BUILD FOR YOU</p><h2 id="products-title">Products we can build for you</h2><p>Business websites, web apps, commerce, WhatsApp booking and internal business systems.</p></div>
-    <div className="product-grid">{products.map((product)=><article className="product-card" key={product.name}>
+    <Reveal className="section-heading"><p className="eyebrow">PRODUCTS WE CAN BUILD FOR YOU</p><h2 id="products-title">Products we can build for you</h2><p>Business websites, web apps, commerce, WhatsApp booking and internal business systems.</p></Reveal>
+    <div className="product-grid">{products.map((product,index)=><Reveal as="article" className="product-card" key={product.name} delay={index * 0.06}>
       <div className="product-mockup-trigger"><div className="demo-scale-frame"><AppWindow product={product} tab={0}/></div><button className="product-mockup-overlay" onClick={()=>setActive(product)} aria-label={`Open larger ${product.name} concept UI`}><span>Open concept</span></button></div>
       <div className="product-card-copy"><span className="concept-tag">Concept UI, sample data</span><h3>{product.name}</h3><p>{product.detail}</p><ul>{product.features.map((feature)=><li key={feature}>{feature}</li>)}</ul><div className="product-card-footer"><span>Available to build</span><button onClick={()=>requestProduct(product.name)}>Request this <ArrowRight /></button></div></div>
-    </article>)}</div>
-    {active && <ProductDialog product={active} onClose={closeDialog} />}
+    </Reveal>)}</div>
+    <AnimatePresence initial={false}>{active && <ProductDialog product={active} onClose={closeDialog} />}</AnimatePresence>
   </section>
 }
