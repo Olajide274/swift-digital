@@ -1,6 +1,7 @@
 'use client'
 
 import Image from 'next/image'
+import { useState } from 'react'
 import { ArrowUpRight } from 'lucide-react'
 import { browserAddress, TOOL_URL, VILLA_URL } from '@/lib/links'
 import { Reveal } from '@/components/motion'
@@ -14,18 +15,20 @@ const projects = [
 ]
 
 function BrowserFrame({ src, alt, url, mobile = false }: { src: string; alt: string; url: string; mobile?: boolean }) {
+  const [loaded, setLoaded] = useState(false)
+  const markLoaded = () => setLoaded(true)
   return <div className={mobile ? 'phone-frame' : 'browser-frame'}>
-    {mobile ? <Image src={src} alt={alt} fill sizes="150px" /> : <>
+    {mobile ? <Image src={src} alt={alt} fill sizes="150px" className={`load-fade${loaded ? ' image-loaded' : ''}`} onLoad={markLoaded} /> : <>
       <div className="browser-chrome"><span className="window-dots"><i /><i /><i /></span><span className="browser-address">{browserAddress(url)}</span><span className="browser-arrow">↗</span></div>
-      <div className="browser-image"><Image src={src} alt={alt} fill sizes="(max-width: 767px) 100vw, (max-width: 1100px) 50vw, 760px" /></div>
+      <div className="browser-image"><Image src={src} alt={alt} fill sizes="(max-width: 767px) 100vw, (max-width: 1100px) 50vw, 760px" className={`load-fade${loaded ? ' image-loaded' : ''}`} onLoad={markLoaded} /></div>
     </>}
   </div>
 }
 
 export function SelectedWork() {
   const [featured, ...others] = projects
-  return <section id="work" className="section-wrap work-section" aria-labelledby="work-title">
-    <Reveal className="section-heading"><p className="eyebrow">SELECTED WORK</p><h2 id="work-title">Selected work</h2><p>Websites and software built to help people discover, decide, book and buy.</p></Reveal>
+  return <Reveal as="section" id="work" className="section-wrap work-section" aria-labelledby="work-title">
+    <div className="section-heading"><Reveal as="p" className="eyebrow">SELECTED WORK</Reveal><Reveal as="h2" id="work-title">Selected work</Reveal><Reveal as="p">Websites and software built to help people discover, decide, book and buy.</Reveal></div>
     <Reveal as="article" className="work-featured project-card">
       <div className="work-copy"><span className="project-label">{featured.label}</span><h3>{featured.name}</h3><p>{featured.description}</p><a className="text-link" href={featured.url} target="_blank" rel="noreferrer">Visit site <ArrowUpRight aria-hidden="true" /></a></div>
       <a className="featured-visual" href={featured.url} target="_blank" rel="noreferrer" aria-label={`Visit ${featured.name} at ${browserAddress(featured.url)}`}>
@@ -33,9 +36,9 @@ export function SelectedWork() {
         <BrowserFrame src={featured.mobile!} url={featured.url} alt={`${browserAddress(featured.url)} — Villa Engracia Suites mobile homepage`} mobile />
       </a>
     </Reveal>
-    <div className="work-grid">{others.map((project, index) => <Reveal as="article" className="project-card work-tile" key={project.name} delay={index * 0.06}>
+    <Reveal className="work-grid" staggerGroup>{others.map((project, index) => <Reveal as="article" className="project-card work-tile" key={project.name} >
       <a className="tile-visual" href={project.url} target="_blank" rel="noreferrer" aria-label={`Visit ${project.name} at ${browserAddress(project.url)}`}><BrowserFrame src={project.desktop} url={project.url} alt={`${browserAddress(project.url)} — ${project.name} homepage screenshot`} /></a>
       <div className="tile-copy"><span className="project-label">{project.label}</span><h3>{project.name}</h3><p>{project.description}</p><a className="text-link" href={project.url} target="_blank" rel="noreferrer">Visit site <ArrowUpRight aria-hidden="true" /></a></div>
-    </Reveal>)}</div>
-  </section>
+    </Reveal>)}</Reveal>
+  </Reveal>
 }

@@ -109,10 +109,10 @@ function ProductDialog({ product, onClose }: { product: Product; onClose: () => 
     document.body.style.overflow = 'hidden'
     return () => { document.removeEventListener('keydown', handleKey); document.body.style.overflow = ''; previous?.focus() }
   }, [onClose])
-  return <m.div className="product-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose() }} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: reduceMotion ? motionTokens.duration.fast : motionTokens.duration.modal }}><m.div className="product-dialog" role="dialog" aria-modal="true" aria-labelledby="dialog-title" tabIndex={-1} ref={dialogRef} initial={{ opacity: 0, scale: reduceMotion ? 1 : 0.97 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: reduceMotion ? 1 : 0.97 }} transition={{ duration: reduceMotion ? motionTokens.duration.fast : motionTokens.duration.modal, ease: motionTokens.ease }}>
+  return <m.div className="product-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose() }} initial={{ y: reduceMotion ? 0 : 8 }} animate={{ y: 0 }} exit={{ y: reduceMotion ? 0 : 8 }} transition={{ duration: reduceMotion ? motionTokens.duration.fast : motionTokens.duration.modal, ease: motionTokens.uiEase }}><m.div className="product-dialog" role="dialog" aria-modal="true" aria-labelledby="dialog-title" tabIndex={-1} ref={dialogRef} initial={{ opacity: 0, y: reduceMotion ? 0 : 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: reduceMotion ? 0 : 12 }} transition={{ duration: reduceMotion ? motionTokens.duration.fast : motionTokens.duration.modal, ease: motionTokens.uiEase }}>
     <header className="product-dialog-header"><div><span className="eyebrow">CONCEPT UI · SAMPLE DATA</span><h2 id="dialog-title">{product.name}</h2></div><button className="icon-button" onClick={onClose} aria-label="Close mockup"><X /></button></header>
     <div className="mock-tabs" role="tablist" aria-label={`${product.name} screens`}>{product.tabs.map((label,index)=><button role="tab" aria-selected={tab===index} className={tab===index?'active':''} key={label} onClick={()=>setTab(index)}>{label}</button>)}</div>
-    <AnimatePresence mode="wait" initial={false}><m.div key={tab} initial={{ opacity: 0, x: reduceMotion ? 0 : 8 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: reduceMotion ? 0 : -8 }} transition={{ duration: reduceMotion ? motionTokens.duration.fast : motionTokens.duration.base, ease: motionTokens.ease }}><AppWindow product={product} tab={tab} large /></m.div></AnimatePresence>
+    <AnimatePresence mode="wait" initial={false}><m.div key={tab} initial={{ opacity: 0, x: reduceMotion ? 0 : 8 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: reduceMotion ? 0 : -8 }} transition={{ duration: motionTokens.duration.fast, ease: motionTokens.uiEase }}><AppWindow product={product} tab={tab} large /></m.div></AnimatePresence>
   </m.div></m.div>
 }
 
@@ -120,12 +120,12 @@ export function ProductShowcase() {
   const [active, setActive] = useState<Product | null>(null)
   const closeDialog = useCallback(() => setActive(null), [])
   const requestProduct = (name: string) => { window.dispatchEvent(new CustomEvent('swift:brief-type', { detail: name })); document.getElementById('brief')?.scrollIntoView({ behavior: 'smooth' }) }
-  return <section id="products" className="section-wrap products-section" aria-labelledby="products-title">
-    <Reveal className="section-heading"><p className="eyebrow">PRODUCTS WE CAN BUILD FOR YOU</p><h2 id="products-title">Products we can build for you</h2><p>Business websites, web apps, commerce, WhatsApp booking and internal business systems.</p></Reveal>
-    <div className="product-grid">{products.map((product,index)=><Reveal as="article" className="product-card" key={product.name} delay={index * 0.06}>
+  return <Reveal as="section" id="products" className="section-wrap products-section" aria-labelledby="products-title">
+    <div className="section-heading"><Reveal as="p" className="eyebrow">PRODUCTS WE CAN BUILD FOR YOU</Reveal><Reveal as="h2" id="products-title">Products we can build for you</Reveal><Reveal as="p">Business websites, web apps, commerce, WhatsApp booking and internal business systems.</Reveal></div>
+    <Reveal className="product-grid" staggerGroup>{products.map((product,index)=><Reveal as="article" className="product-card" key={product.name} >
       <div className="product-mockup-trigger"><div className="demo-scale-frame"><AppWindow product={product} tab={0}/></div><button className="product-mockup-overlay" onClick={()=>setActive(product)} aria-label={`Open larger ${product.name} concept UI`}><span>Open concept</span></button></div>
       <div className="product-card-copy"><span className="concept-tag">Concept UI, sample data</span><h3>{product.name}</h3><p>{product.detail}</p><ul>{product.features.map((feature)=><li key={feature}>{feature}</li>)}</ul><div className="product-card-footer"><span>Available to build</span><button onClick={()=>requestProduct(product.name)}>Request this <ArrowRight /></button></div></div>
-    </Reveal>)}</div>
+    </Reveal>)}</Reveal>
     <AnimatePresence initial={false}>{active && <ProductDialog product={active} onClose={closeDialog} />}</AnimatePresence>
-  </section>
+  </Reveal>
 }

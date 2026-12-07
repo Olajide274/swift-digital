@@ -10,6 +10,7 @@ import { SelectedWork } from '@/components/selected-work'
 import { ProductShowcase } from '@/components/product-showcase'
 import { AboutSection, ConsentNotice, ContactSection, EngineeringSection, FaqSection, HowItWorks, Pricing } from '@/components/site-sections'
 import { browserAddress, VILLA_URL } from '@/lib/links'
+import { motionTokens } from '@/lib/motion'
 
 const whatsapp = 'https://wa.me/2348165212254?text=Hello%20Swift%20Digital%20Services%2C%20I%27d%20like%20to%20discuss%20a%20website'
 const navItems = [{label:'Work',href:'#work'},{label:'Products',href:'#products'},{label:'Engineering',href:'#systems'},{label:'Pricing',href:'#pricing'}]
@@ -145,9 +146,31 @@ function SiteHeader() {
 }
 
 function Hero() {
-  return <section className="hero section-wrap" aria-labelledby="hero-title"><Reveal className="hero-copy" delay={0.05}><p className="eyebrow">Software company, Kaduna</p><h1 id="hero-title">Websites and software that turn visitors into customers.</h1><p className="hero-description">We build reliable websites and business systems that help customers find, book and buy.</p><div className="hero-actions"><a className="button button-primary" href="#brief">Start a project <ArrowRight/></a><a className="button button-secondary" href={whatsapp} target="_blank" rel="noreferrer">Chat on WhatsApp <ArrowUpRight/></a></div><p className="hero-subline">Websites, web apps and business systems for Nigerian companies.</p></Reveal><Reveal className="hero-visual" delay={0.15} distance={24} ariaLabel={`Villa Engracia Suites website preview at ${browserAddress(VILLA_URL)}`}><div className="hero-browser"><div className="browser-chrome"><span className="window-dots"><i/><i/><i/></span><span className="browser-address">{browserAddress(VILLA_URL)}</span><span className="browser-arrow">↗</span></div><div className="browser-image"><Image src="/work/villa-engracia-desktop.png" alt={`${browserAddress(VILLA_URL)} — Villa Engracia Suites desktop website`} fill priority sizes="(max-width: 767px) 100vw, 55vw"/></div></div><div className="hero-phone hero-phone-kace"><Image src="/work/kace-mobile.png" alt="Kacé mobile website" fill sizes="155px"/></div><div className="hero-phone hero-phone-btc"><Image src="/work/btc-essential-mobile.png" alt="BTC Essential mobile storefront" fill sizes="155px"/></div></Reveal></section>
+  const [introFinished, setIntroFinished] = useState(false)
+  const [heroImageLoaded, setHeroImageLoaded] = useState(false)
+  const [heroReady, setHeroReady] = useState(false)
+
+  useEffect(() => {
+    const finishIntro = () => setIntroFinished(true)
+    window.addEventListener('swift:intro-finished', finishIntro, { once: true })
+    return () => window.removeEventListener('swift:intro-finished', finishIntro)
+  }, [])
+
+  useEffect(() => {
+    if (!introFinished) return
+    let active = true
+    const loaded = Promise.all([
+      document.fonts?.ready ?? Promise.resolve(),
+      heroImageLoaded ? Promise.resolve() : new Promise<void>((resolve) => window.addEventListener('swift:hero-image-loaded', () => resolve(), { once: true })),
+    ])
+    const timeout = new Promise<void>((resolve) => window.setTimeout(resolve, 800))
+    Promise.race([loaded, timeout]).then(() => { if (active) setHeroReady(true) })
+    return () => { active = false }
+  }, [heroImageLoaded, introFinished])
+
+  return <Reveal as="section" className="hero section-wrap" aria-labelledby="hero-title" ready={heroReady}><div className="hero-copy"><Reveal as="p" className="eyebrow">Software company, Kaduna</Reveal><Reveal as="h1" id="hero-title" duration={motionTokens.duration.heroLine}>Websites and software that turn visitors into customers.</Reveal><Reveal as="p" className="hero-description" delay={motionTokens.heroContentDelay - motionTokens.stagger}>We build reliable websites and business systems that help customers find, book and buy.</Reveal><Reveal className="hero-actions" delay={motionTokens.heroContentDelay - motionTokens.stagger * 2}><a className="button button-primary" href="#brief">Start a project <ArrowRight/></a><a className="button button-secondary" href={whatsapp} target="_blank" rel="noreferrer">Chat on WhatsApp <ArrowUpRight/></a></Reveal><Reveal as="p" className="hero-subline">Websites, web apps and business systems for Nigerian companies.</Reveal></div><Reveal className="hero-visual" ariaLabel={`Villa Engracia Suites website preview at ${browserAddress(VILLA_URL)}`}><div className="hero-browser"><div className="browser-chrome"><span className="window-dots"><i/><i/><i/></span><span className="browser-address">{browserAddress(VILLA_URL)}</span><span className="browser-arrow">↗</span></div><div className="browser-image"><Image src="/work/villa-engracia-desktop.png" alt={`${browserAddress(VILLA_URL)} — Villa Engracia Suites desktop website`} fill priority sizes="(max-width: 767px) 100vw, 55vw" className={`load-fade${heroImageLoaded ? ' image-loaded' : ''}`} onLoad={() => { setHeroImageLoaded(true); window.dispatchEvent(new Event('swift:hero-image-loaded')) }}/></div></div><div className="hero-phone hero-phone-kace"><Image src="/work/kace-mobile.png" alt="Kacé mobile website" fill sizes="155px" className="load-fade" onLoad={(event) => event.currentTarget.classList.add('image-loaded')}/></div><div className="hero-phone hero-phone-btc"><Image src="/work/btc-essential-mobile.png" alt="BTC Essential mobile storefront" fill sizes="155px" className="load-fade" onLoad={(event) => event.currentTarget.classList.add('image-loaded')}/></div></Reveal></Reveal>
 }
 
-function IntroReveal(){const[visible,setVisible]=useState(false);useEffect(()=>{if(window.matchMedia('(prefers-reduced-motion: reduce)').matches||sessionStorage.getItem('swift-intro-seen'))return;setVisible(true);sessionStorage.setItem('swift-intro-seen','1');const timer=window.setTimeout(()=>setVisible(false),900);return()=>window.clearTimeout(timer)},[]);return visible?<div className="intro-reveal" aria-hidden="true"><span className="intro-s">S</span><span className="intro-d">D</span></div>:null}
+function IntroReveal(){const[visible,setVisible]=useState(false);useEffect(()=>{const finish=()=>window.dispatchEvent(new Event('swift:intro-finished'));if(window.matchMedia('(prefers-reduced-motion: reduce)').matches||sessionStorage.getItem('swift-intro-seen')){window.setTimeout(finish,0);return}setVisible(true);sessionStorage.setItem('swift-intro-seen','1');const timer=window.setTimeout(finish,1200);return()=>window.clearTimeout(timer)},[]);return visible?<div className="intro-reveal" aria-hidden="true" onAnimationEnd={()=>{window.dispatchEvent(new Event('swift:intro-finished'));setVisible(false)}}><span className="intro-s">S</span><span className="intro-d">D</span></div>:null}
 
 export function Portfolio(){return <MotionRoot><IntroReveal/><SiteHeader/><main id="top"><Hero/><SelectedWork/><ProductShowcase/><EngineeringSection/><BriefBuilder/><HowItWorks/><Pricing/><AboutSection/><FaqSection/><ContactSection/></main><Reveal as="footer" className="site-footer section-wrap"><BrandLockup size="large"/><nav className="footer-links" aria-label="Footer navigation"><a href="#work">Work</a><a href="#products">Products</a><a href="#pricing">Pricing</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/cookies">Cookies</a><a href="mailto:swiftdigitalservices00@gmail.com">Email</a></nav><ConsentNotice/><span className="copyright">© 2026 Swift Digital Services, Kaduna. Building fast and reliable solutions.</span></Reveal></MotionRoot>}
