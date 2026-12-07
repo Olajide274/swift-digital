@@ -1,19 +1,23 @@
 'use client'
 
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState, type CSSProperties } from 'react'
+import { AnimatePresence, m, useReducedMotion } from 'framer-motion'
 import { ArrowLeft, ArrowRight, Check, ChevronDown, ExternalLink } from 'lucide-react'
+import { motionTokens } from '@/lib/motion'
 
 const projectTypes = ['Business website', 'Online store', 'Hotel Management', 'School Management', 'Clinic & Pharmacy', 'Inventory & POS', 'Church / NGO', 'Real Estate Manager', 'Booking & Appointments', 'Learning Management', 'Custom web app', 'Automation & integration']
 const featureOptions = ['WhatsApp booking', 'Online payments', 'Admin dashboard', 'Customer accounts', 'Inventory tracking', 'Reporting', 'Mobile-first design', 'Google Business Profile']
 
 function StepProgress({ step }: { step: number }) {
-  return <ol className="brief-progress" aria-label={`Step ${step} of 4`}>
+  return <ol className="brief-progress" aria-label={`Step ${step} of 4`} style={{ '--step-progress': `${(step - 1) / 3}` } as CSSProperties}>
     {['Project', 'Features', 'Brief', 'Contact'].map((label, index) => <li className={step === index + 1 ? 'active' : step > index + 1 ? 'complete' : ''} key={label}><span>{step > index + 1 ? <Check aria-hidden="true" /> : `0${index + 1}`}</span><span>{label}</span></li>)}
   </ol>
 }
 
 export function BriefBuilder() {
   const [step, setStep] = useState(1)
+  const [travelDirection, setTravelDirection] = useState(1)
+  const reduceMotion = useReducedMotion()
   const [projectType, setProjectType] = useState('')
   const [features, setFeatures] = useState<string[]>([])
   const [description, setDescription] = useState('')
@@ -62,11 +66,13 @@ export function BriefBuilder() {
     if (step === 1 && !projectType) { setError('Choose the closest project type to continue.'); return }
     if (step === 3 && !description.trim()) { setError('Add a short description so we know where to start.'); return }
     setError('')
+    setTravelDirection(1)
     setStep((current) => Math.min(4, current + 1))
   }
 
   function previousStep() {
     setError('')
+    setTravelDirection(-1)
     setStep((current) => Math.max(1, current - 1))
   }
 
@@ -103,12 +109,14 @@ export function BriefBuilder() {
       <div className="brief-layout">
         <StepProgress step={step} />
         <div className="brief-form-panel glass-card">
-          <div className="brief-step" aria-live="polite">
+          <AnimatePresence mode="wait" initial={false}>
+          <m.div key={step} className="brief-step" aria-live="polite" initial={{ opacity: 0, x: reduceMotion ? 0 : travelDirection * 24 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: reduceMotion ? 0 : -travelDirection * 24 }} transition={{ duration: reduceMotion ? motionTokens.duration.fast : motionTokens.duration.step, ease: motionTokens.ease }}>
             {step === 1 && <div className="brief-question"><p className="step-label">STEP 01 — STARTING POINT</p><h3>What are you looking to build?</h3><p className="step-hint">Pick the closest fit. We can refine the details together.</p><div className="choice-grid">{projectTypes.map((type) => <button className={`choice-button ${projectType === type ? 'selected' : ''}`} type="button" key={type} onClick={() => { setProjectType(type); setError('') }} aria-pressed={projectType === type}><span>{type}</span><span className="choice-check"><Check aria-hidden="true" /></span></button>)}</div></div>}
             {step === 2 && <div className="brief-question"><p className="step-label">STEP 02 — THE DETAILS</p><h3>Which features matter?</h3><p className="step-hint">Choose any that feel useful. You can change these later.</p><div className="feature-grid">{featureOptions.map((feature) => <button className={`feature-chip ${features.includes(feature) ? 'selected' : ''}`} type="button" key={feature} onClick={() => toggleFeature(feature)} aria-pressed={features.includes(feature)}><span className="feature-check"><Check aria-hidden="true" /></span>{feature}</button>)}</div></div>}
             {step === 3 && <div className="brief-question"><p className="step-label">STEP 03 — THE BIG PICTURE</p><h3>Describe exactly what you want.</h3><p className="step-hint">What should the experience help your customers or team do?</p><label className="brief-label" htmlFor="brief-description">Your project in a few sentences</label><textarea id="brief-description" className="brief-textarea" rows={5} value={description} onChange={(event) => setDescription(event.target.value)} placeholder="For example: customers should be able to browse rooms, see prices and request a booking on WhatsApp." /><div className="brief-select-row"><label className="brief-field"><span>When would you like to start?</span><span className="select-wrap"><select value={timeline} onChange={(event) => setTimeline(event.target.value)}><option value="">Select a timeline</option><option>As soon as possible</option><option>Within 1–2 months</option><option>In 3 months or later</option><option>Flexible</option></select><ChevronDown aria-hidden="true" /></span></label><label className="brief-field"><span>Budget range (optional)</span><span className="select-wrap"><select value={budget} onChange={(event) => setBudget(event.target.value)}><option value="">Prefer to discuss</option><option>Under ₦150,000</option><option>₦150,000–₦350,000</option><option>₦350,000–₦550,000</option><option>₦550,000 and above</option></select><ChevronDown aria-hidden="true" /></span></label></div></div>}
             {step === 4 && <div className="brief-question"><p className="step-label">STEP 04 — LET&apos;S TALK</p><h3>How can we reach you?</h3><p className="step-hint">Your brief is ready. Add your details and choose how to send it.</p><div className="brief-contact-grid"><label className="brief-field"><span>Your name</span><input autoComplete="name" required value={name} onChange={(event) => setName(event.target.value)} placeholder="Name" /></label><label className="brief-field"><span>Phone number</span><input autoComplete="tel" type="tel" required value={phone} onChange={(event) => setPhone(event.target.value)} placeholder="0816 521 2254" /></label><label className="brief-field brief-email-field"><span>Email address</span><input autoComplete="email" type="email" value={email} onChange={(event) => setEmail(event.target.value)} placeholder="you@example.com" /></label></div><label className="consent-check"><input type="checkbox" checked={consent} onChange={(event) => { setConsent(event.target.checked); setError('') }} /><span>I agree to the <a href="/privacy" target="_blank" rel="noreferrer">Privacy Policy</a> for handling my project details.</span></label><ul className="brief-recap" aria-label="Your project choices">{recap.map((item) => <li key={item}>{item}</li>)}</ul></div>}
-          </div>
+          </m.div>
+          </AnimatePresence>
           {error && <p className="brief-error" role="alert">{error}</p>}
           <div className="brief-navigation">
             {step > 1 ? <button type="button" className="brief-back" onClick={previousStep}><ArrowLeft aria-hidden="true" />Back</button> : <span />}

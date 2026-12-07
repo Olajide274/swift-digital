@@ -324,3 +324,124 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
   .product-dialog { overflow: auto; }
   .product-dialog .app-window-large { flex: none; }
 }
+
+/* Motion system: keep entrances on compositor-friendly properties and retain visible content before intersection. */
+:root {
+  --motion-ease: cubic-bezier(.22, 1, .36, 1);
+  --motion-fast: 200ms;
+  --motion-base: 450ms;
+  --motion-slow: 700ms;
+  --motion-stagger: 60ms;
+}
+
+.motion-reveal { will-change: opacity, transform; }
+.motion-reveal.is-visible { will-change: auto; }
+
+.site-header {
+  transition: min-height var(--motion-base) var(--motion-ease), background-color var(--motion-base) var(--motion-ease), padding var(--motion-base) var(--motion-ease);
+}
+.site-header.is-scrolled { min-height: 60px; padding-block: 6px; background: rgba(10,10,11,.9); }
+.nav-scroll-progress { position: absolute; right: 0; bottom: -1px; left: 0; height: 2px; transform-origin: left center; background: var(--cyan); pointer-events: none; }
+.desktop-nav a { position: relative; }
+.desktop-nav a::after { position: absolute; right: 0; bottom: 6px; left: 0; height: 1px; content: ''; background: currentColor; transform: scaleX(0); transform-origin: left center; transition: transform var(--motion-fast) var(--motion-ease); }
+@media (hover: hover) and (pointer: fine) { .desktop-nav a:hover::after { transform: scaleX(1); } }
+
+.button, .header-cta, .icon-button { transition: transform var(--motion-fast) var(--motion-ease), background-color var(--motion-fast) var(--motion-ease), border-color var(--motion-fast) var(--motion-ease), color var(--motion-fast) var(--motion-ease); }
+.button:active, .header-cta:active, .icon-button:active { transform: scale(.98); }
+.button:hover { transform: none; }
+.button svg, .text-link svg, .about-links svg { transition: transform var(--motion-fast) var(--motion-ease); }
+@media (hover: hover) and (pointer: fine) { .button:hover { transform: translateY(-1px); } .button:hover svg, .text-link:hover svg, .about-links a:hover svg { transform: translateX(3px); } }
+
+.work-featured, .work-tile, .product-card, .price-card, .process-card { transition: transform var(--motion-base) var(--motion-ease), border-color var(--motion-base) var(--motion-ease); }
+.work-featured:hover, .work-tile:hover, .product-card:hover, .price-card:hover, .process-card:hover { transform: none; }
+@media (hover: hover) and (pointer: fine) {
+  .work-featured:hover, .work-tile:hover, .product-card:hover, .price-card:hover, .process-card:hover { transform: translateY(-4px); }
+  .work-tile:hover { border-color: rgba(255,255,255,.2); }
+}
+.work-featured .browser-image img, .work-tile .browser-image img { transform: scale(1.06); transition: transform var(--motion-slow) var(--motion-ease); }
+.work-featured.is-visible .browser-image img, .work-tile.is-visible .browser-image img { transform: scale(1); }
+@media (hover: hover) and (pointer: fine) { .work-featured:hover .browser-image img, .work-tile:hover .browser-image img { transform: scale(1.03); } }
+
+html.motion-enabled .product-card.motion-reveal:not(.is-visible) .demo-stat, html.motion-enabled .product-card.motion-reveal:not(.is-visible) .demo-panel, html.motion-enabled .product-card.motion-reveal:not(.is-visible) .demo-chart > div, html.motion-enabled .product-card.motion-reveal:not(.is-visible) .demo-booking-row, html.motion-enabled .product-card.motion-reveal:not(.is-visible) .demo-lesson {
+  opacity: 0;
+  transform: translateY(8px);
+}
+.product-card.is-visible .demo-stat, .product-card.is-visible .demo-panel, .product-card.is-visible .demo-chart > div, .product-card.is-visible .demo-booking-row, .product-card.is-visible .demo-lesson {
+  animation: product-build var(--motion-base) var(--motion-ease) both;
+}
+.product-card.is-visible .demo-stat:nth-child(2), .product-card.is-visible .demo-panel:nth-child(2), .product-card.is-visible .demo-chart > div:nth-child(2), .product-card.is-visible .demo-booking-row:nth-child(2), .product-card.is-visible .demo-lesson:nth-child(2) { animation-delay: var(--motion-stagger); }
+.product-card.is-visible .demo-stat:nth-child(3), .product-card.is-visible .demo-panel:nth-child(3), .product-card.is-visible .demo-chart > div:nth-child(3), .product-card.is-visible .demo-booking-row:nth-child(3), .product-card.is-visible .demo-lesson:nth-child(3) { animation-delay: calc(var(--motion-stagger) * 2); }
+.product-card.is-visible .demo-stat:nth-child(4), .product-card.is-visible .demo-panel:nth-child(4), .product-card.is-visible .demo-chart > div:nth-child(4), .product-card.is-visible .demo-booking-row:nth-child(4), .product-card.is-visible .demo-lesson:nth-child(4) { animation-delay: calc(var(--motion-stagger) * 3); }
+.product-card.is-visible .demo-chart i { transform: scaleY(1); transform-origin: bottom; transition: transform var(--motion-slow) var(--motion-ease); }
+html.motion-enabled .product-card.motion-reveal:not(.is-visible) .demo-chart i { transform: scaleY(0); transform-origin: bottom; }
+.product-card.is-visible .demo-progress b { transform: scaleX(1); transform-origin: left; transition: transform var(--motion-slow) var(--motion-ease); }
+html.motion-enabled .product-card.motion-reveal:not(.is-visible) .demo-progress b { transform: scaleX(0); transform-origin: left; }
+@keyframes product-build { to { opacity: 1; transform: translateY(0); } }
+
+.system-item { position: relative; overflow: hidden; transition: transform var(--motion-fast) var(--motion-ease), border-color var(--motion-fast) var(--motion-ease); }
+.system-item::before { position: absolute; top: 0; bottom: 0; left: 0; width: 2px; content: ''; background: var(--cyan); transform: scaleY(0); transform-origin: top; transition: transform var(--motion-base) var(--motion-ease); }
+.system-item.is-visible::before { transform: scaleY(1); }
+.process-grid { position: relative; }
+.process-grid::before { position: absolute; top: 10px; right: 12%; left: 12%; height: 1px; content: ''; background: var(--cyan); transform: scaleX(0); transform-origin: left center; transition: transform 900ms var(--motion-ease); }
+.process-grid.is-visible::before { transform: scaleX(1); }
+.process-card > span { transition: color var(--motion-fast) var(--motion-ease); }
+.process-card.is-visible > span { color: var(--cyan-light); }
+.price-card:nth-child(2) { position: relative; }
+.price-card:nth-child(2)::after { position: absolute; inset: -1px; border: 1px solid var(--cyan); border-radius: inherit; content: ''; pointer-events: none; transform: scale(.97); opacity: 0; }
+.price-card:nth-child(2).is-visible::after { animation: pricing-sweep 1.2s var(--motion-ease) both; }
+@keyframes pricing-sweep { 20% { opacity: .65; } 100% { opacity: 0; transform: scale(1); } }
+.about-photo { position: relative; }
+.about-photo::after { position: absolute; inset: 8px; border: 1px solid var(--cyan); border-radius: inherit; content: ''; pointer-events: none; transform: scaleX(0); transform-origin: left center; transition: transform 900ms var(--motion-ease); }
+.about-photo.is-visible::after { transform: scaleX(1); }
+.faq-list details > .faq-answer { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 250ms var(--motion-ease), opacity var(--motion-fast) var(--motion-ease); opacity: 0; }
+.faq-list details[open] > .faq-answer { grid-template-rows: 1fr; opacity: 1; }
+.faq-list details > .faq-answer > p { min-height: 0; overflow: hidden; margin: 0; padding-bottom: 0; }
+.faq-list details[open] > .faq-answer > p { padding-bottom: 18px; }
+.faq-list summary svg { transition: transform 250ms var(--motion-ease); }
+.consent-banner { animation: cookie-in var(--motion-base) var(--motion-ease) both; }
+@keyframes cookie-in { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: 200ms !important; animation-iteration-count: 1 !important; transition-duration: 200ms !important; }
+  .motion-reveal { will-change: auto; }
+  .consent-banner { animation-name: cookie-fade; }
+  @keyframes cookie-fade { from { opacity: 0; } to { opacity: 1; } }
+  .product-card .demo-stat, .product-card .demo-panel, .product-card .demo-chart > div, .product-card .demo-booking-row, .product-card .demo-lesson { opacity: 1; transform: none; animation: none !important; }
+  .product-card:not(.is-visible) .demo-chart i, .product-card:not(.is-visible) .demo-progress b { transform: none; }
+  .work-featured .browser-image img, .work-tile .browser-image img { transform: none; }
+  .button:hover, .button:active, .header-cta:active, .icon-button:active, .work-featured:hover, .work-tile:hover, .product-card:hover, .price-card:hover, .process-card:hover { transform: none !important; }
+  .button svg, .text-link svg, .about-links svg, .faq-list summary svg { transform: none !important; transition-property: opacity !important; }
+  .product-card .demo-chart i, .product-card .demo-progress b { transform: none !important; }
+  .system-item::before, .process-grid::before { transform: none !important; transition-property: opacity !important; }
+  .about-photo::after { transform: none !important; }
+  .price-card:nth-child(2)::after { transform: none !important; animation: pricing-fade 200ms ease both !important; }
+  @keyframes pricing-fade { from { opacity: 0; } to { opacity: .35; } }
+  .faq-list details > .faq-answer { transition: opacity 200ms ease !important; }
+  .faq-list details[open] > .faq-answer { grid-template-rows: 1fr; }
+  .consent-banner { animation-name: cookie-fade !important; }
+}
+
+@media (max-width: 767px) {
+  .process-grid::before { top: 10px; right: auto; bottom: 10px; left: 10px; width: 1px; height: auto; transform: scaleY(0); transform-origin: top; }
+  .process-grid.is-visible::before { transform: scaleY(1); }
+}
+
+.brief-progress { position: relative; }
+.brief-progress::after { position: absolute; right: 0; bottom: -1px; left: 0; height: 2px; content: ''; background: var(--cyan); transform: scaleX(var(--step-progress)); transform-origin: left center; transition: transform var(--motion-base) var(--motion-ease); }
+.brief-step { min-width: 0; }
+.choice-button, .feature-chip { transition: transform 180ms var(--motion-ease), border-color 180ms var(--motion-ease), background-color 180ms var(--motion-ease); }
+.choice-button.selected, .feature-chip.selected { animation: option-pop 180ms var(--motion-ease) both; }
+.choice-check svg path, .feature-check svg path { stroke-dasharray: 24; stroke-dashoffset: 24; transition: stroke-dashoffset 180ms var(--motion-ease); }
+.choice-button.selected .choice-check svg path, .feature-chip.selected .feature-check svg path { stroke-dashoffset: 0; }
+@keyframes option-pop { from { transform: scale(.97); } to { transform: scale(1); } }
+.brief-error { animation: brief-error-shake 250ms var(--motion-ease) both; }
+@keyframes brief-error-shake { 20%, 60% { transform: translateX(-4px); } 40%, 80% { transform: translateX(4px); } }
+.product-backdrop { isolation: isolate; }
+
+@media (prefers-reduced-motion: reduce) {
+  .brief-progress::after { transition: opacity 200ms ease; transform: none; }
+  .choice-button.selected, .feature-chip.selected { animation: option-fade 200ms ease both; }
+  .choice-check svg path, .feature-check svg path { transition: opacity 200ms ease; stroke-dashoffset: 0; }
+  .brief-error { animation: option-fade 200ms ease both; }
+  @keyframes option-fade { from { opacity: .7; } to { opacity: 1; } }
+}
