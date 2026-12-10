@@ -109,7 +109,7 @@ export function Reveal({
     }}
     initial="hidden"
     whileInView={ready ? 'visible' : undefined}
-    viewport={{ once: motionTokens.viewport.once, amount: motionTokens.viewport.amount }}
+    viewport={{ once: motionTokens.viewport.once, amount: mobile ? 0.01 : motionTokens.viewport.amount }}
   >
     <RevealGroupContext.Provider value={group}>{children}</RevealGroupContext.Provider>
   </Component>
