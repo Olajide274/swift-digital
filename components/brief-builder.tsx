@@ -47,7 +47,7 @@ export function BriefBuilder() {
     timeline ? `Timeline: ${timeline}.` : '',
     budget ? `Budget range: ${budget}.` : '',
     phone ? `Phone: ${phone}.` : '',
-    email ? `Email: ${email}.` : '',
+    email.trim() ? `Email: ${email.trim()}.` : '',
   ].filter(Boolean).join(' '), [name, projectType, features, description, timeline, budget, phone, email])
 
   const recap = [
@@ -81,7 +81,7 @@ export function BriefBuilder() {
       setError('Add your name and a valid phone number before sending your brief.')
       return false
     }
-    if (email && !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) {
+    if (email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
       setError('Enter a valid email address or leave that field blank.')
       return false
     }
