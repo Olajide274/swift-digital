@@ -516,7 +516,8 @@ html.motion-enabled .product-card.motion-reveal:not(.is-visible) .demo-progress 
 
 .brief-progress { position: relative; }
 .brief-progress::after { position: absolute; right: 0; bottom: -1px; left: 0; height: 2px; content: ''; background: var(--cyan); transform: scaleX(var(--step-progress)); transform-origin: left center; transition: transform var(--motion-base) var(--motion-ease); }
-.brief-step { min-width: 0; }
+.brief-step { min-width: 0; animation: brief-step-in 200ms ease-out both; }
+@keyframes brief-step-in { from { opacity: 0; } to { opacity: 1; } }
 .choice-button, .feature-chip { transition: transform 180ms var(--motion-ease), border-color 180ms var(--motion-ease), background-color 180ms var(--motion-ease); }
 .choice-button.selected, .feature-chip.selected { animation: option-pop 180ms var(--motion-ease) both; }
 .choice-check svg path, .feature-check svg path { stroke-dasharray: 24; stroke-dashoffset: 24; transition: stroke-dashoffset 180ms var(--motion-ease); }

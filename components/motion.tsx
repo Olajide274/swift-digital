@@ -2,6 +2,7 @@
 
 import { createContext, useContext, useEffect, useId, useMemo, useRef, useState } from 'react'
 import type { CSSProperties } from 'react'
+import { LazyMotion, domAnimation } from 'framer-motion'
 
 type RevealGroupContextValue = { indexFor: (key: string) => number; stagger: boolean }
 const RevealGroupContext = createContext<RevealGroupContextValue | null>(null)
@@ -21,7 +22,7 @@ export function MotionRoot({ children }: { children: React.ReactNode }) {
     }
   }, [])
 
-  return <>{children}</>
+  return <LazyMotion features={domAnimation}>{children}</LazyMotion>
 }
 
 export function Reveal({
