@@ -119,7 +119,7 @@ export function ProductShowcase() {
   const requestProduct = (product: Product) => { window.dispatchEvent(new CustomEvent('swift:brief-type', { detail: product.requestType })); document.getElementById('brief')?.scrollIntoView({ behavior: 'smooth' }) }
   return <Reveal as="section" id="products" className="section-wrap products-section" aria-labelledby="products-title">
     <div className="section-heading"><Reveal as="h2" id="products-title">Products we can build for you</Reveal><Reveal as="p">Business websites, web apps, commerce, WhatsApp booking and internal business systems.</Reveal></div>
-    <Reveal className="product-grid" staggerGroup>{products.map((product)=><Reveal as="article" className="product-card" key={product.name}>
+    <Reveal className="product-grid motion-grid">{products.map((product)=><Reveal as="article" direction="grid" className="product-card" key={product.name}>
       <div className="product-mockup-trigger" style={{'--demo-accent':product.accent} as React.CSSProperties}><div className="demo-scale-frame"><AppWindow product={product} tab={0}/></div><button className="product-mockup-overlay" onClick={()=>setActive(product)} aria-label={`Open larger ${product.name} concept UI`}><span>Open concept</span></button></div>
       <div className="product-card-copy" style={{'--demo-accent':product.accent} as React.CSSProperties}><span className="concept-tag">Concept UI, sample data</span><h3>{product.name}</h3><p>{product.detail}</p><ul>{product.features.map((feature)=><li key={feature}>{feature}</li>)}</ul><div className="product-card-footer"><span>Available to build</span><button onClick={()=>requestProduct(product)}>Request this <ArrowRight /></button></div></div>
     </Reveal>)}</Reveal>
