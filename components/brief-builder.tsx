@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState, type CSSProperties } from 'react'
 import { AnimatePresence, m, useReducedMotion } from 'framer-motion'
 import { ArrowLeft, ArrowRight, Check, ChevronDown, ExternalLink } from 'lucide-react'
 import { motionTokens } from '@/lib/motion'
+import { Reveal } from '@/components/motion'
 
 const projectTypes = ['Business website', 'Online store', 'Hotel Management', 'School Management', 'Clinic & Pharmacy', 'Inventory & POS', 'Church / NGO', 'Real Estate Manager', 'Booking & Appointments', 'Learning Management', 'Custom web app', 'Automation & integration']
 const featureOptions = ['WhatsApp booking', 'Online payments', 'Admin dashboard', 'Customer accounts', 'Inventory tracking', 'Reporting', 'Mobile-first design', 'Google Business Profile']
@@ -104,9 +105,9 @@ export function BriefBuilder() {
   }
 
   return (
-    <section id="brief" className="brief-section section-wrap" aria-labelledby="brief-title">
-      <div className="brief-heading"><h2 id="brief-title">Start a project</h2><p>Answer a few questions and prepare your project brief.</p></div>
-      <div className="brief-layout">
+    <Reveal as="section" id="brief" className="brief-section section-wrap" aria-labelledby="brief-title">
+      <Reveal className="brief-heading" staggerGroup><Reveal as="h2" id="brief-title">Start a project</Reveal><Reveal as="p">Answer a few questions and prepare your project brief.</Reveal></Reveal>
+      <Reveal className="brief-layout" delay={80}>
         <StepProgress step={step} />
         <div className="brief-form-panel glass-card">
           <AnimatePresence mode="wait" initial={false}>
@@ -123,7 +124,7 @@ export function BriefBuilder() {
             {step < 4 ? <button type="button" className="button button-primary brief-next" onClick={nextStep}>Continue <ArrowRight aria-hidden="true" /></button> : <div className="brief-send-actions"><button type="button" className="button button-primary" onClick={sendToWhatsApp}>Send on WhatsApp <ArrowRight aria-hidden="true" /></button><button type="button" className="brief-email-button" onClick={sendByEmail}>Send by email <ExternalLink aria-hidden="true" /></button></div>}
           </div>
         </div>
-      </div>
-    </section>
+      </Reveal>
+    </Reveal>
   )
 }
