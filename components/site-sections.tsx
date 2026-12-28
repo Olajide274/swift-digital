@@ -32,24 +32,38 @@ export function HowItWorks() {
 
   useEffect(() => {
     const grid = gridRef.current
-    if (!grid) return
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) {
+    const section = grid?.closest<HTMLElement>('.process-section')
+    if (!grid || !section) return
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       setActiveStep(steps.length)
       return
     }
+    let frame = 0
     const updateProgress = () => {
-      const bounds = grid.getBoundingClientRect()
-      const progress = Math.max(0, Math.min(1, (window.innerHeight - bounds.top) / (window.innerHeight + bounds.height)))
-      setActiveStep(progress * steps.length)
+      cancelAnimationFrame(frame)
+      frame = requestAnimationFrame(() => {
+        const scrollPosition = window.scrollY
+        const sectionTop = section.getBoundingClientRect().top + scrollPosition
+        const finalCard = grid.lastElementChild?.getBoundingClientRect()
+        if (!finalCard) return
+        const start = sectionTop - window.innerHeight * 0.82
+        const end = finalCard.top + scrollPosition + finalCard.height * 0.5 - window.innerHeight * 0.5
+        const progress = Math.max(0, Math.min(1, (scrollPosition - start) / Math.max(1, end - start)))
+        setActiveStep(progress * steps.length)
+      })
     }
-    const observer = new IntersectionObserver(updateProgress, { threshold: Array.from({ length: 11 }, (_, index) => index / 10) })
-    observer.observe(grid)
+    window.addEventListener('scroll', updateProgress, { passive: true })
+    window.addEventListener('resize', updateProgress)
     updateProgress()
-    return () => observer.disconnect()
+    return () => {
+      cancelAnimationFrame(frame)
+      window.removeEventListener('scroll', updateProgress)
+      window.removeEventListener('resize', updateProgress)
+    }
   }, [])
 
   const timelineProgress = activeStep / steps.length
-  return <Reveal as="section" id="process" className="section-wrap process-section" aria-labelledby="process-title"><SectionHeading label="THE PROCESS" title="How it works" copy="A straightforward process, from the first conversation through launch." id="process-title" /><Reveal staggerGroup><div ref={gridRef} className="process-grid">{steps.map(([number,title,copy],index)=>{const segmentProgress=Math.max(0,Math.min(1,timelineProgress*(steps.length-1)-index));return <div className={`process-step${index <= timelineProgress*(steps.length-1) ? ' is-reached' : ''}`} key={number} style={{'--step-progress':`${segmentProgress*100}%`} as CSSProperties}><span className="process-number">{number}</span><Reveal as="article" className="process-card"><h3>{title}</h3><p>{copy}</p></Reveal></div>})}</div></Reveal></Reveal>
+  return <Reveal as="section" id="process" className="section-wrap process-section" aria-labelledby="process-title"><SectionHeading label="THE PROCESS" title="How it works" copy="A straightforward process, from the first conversation through launch." id="process-title" /><Reveal staggerGroup><div ref={gridRef} className="process-grid" style={{ '--process-progress': timelineProgress } as CSSProperties}>{steps.map(([number,title,copy],index)=>{const segmentProgress=Math.max(0,Math.min(1,timelineProgress*(steps.length-1)-index));return <div className={`process-step${index <= timelineProgress*(steps.length-1) ? ' is-reached' : ''}`} key={number} style={{'--step-progress':`${segmentProgress*100}%`} as CSSProperties}><span className="process-number">{number}</span><Reveal as="article" className={`process-card${index < activeStep ? ' is-reached' : ''}`}><h3>{title}</h3><p>{copy}</p></Reveal></div>})}</div></Reveal></Reveal>
 }
 
 export function Pricing() {
