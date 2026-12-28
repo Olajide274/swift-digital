@@ -1,14 +1,14 @@
 'use client'
 
 import Image from 'next/image'
-import { useEffect, useState } from 'react'
-import { ArrowRight, ArrowUpRight, Check, ChevronDown, MessageCircle, X } from 'lucide-react'
+import { useEffect, useRef, useState, type CSSProperties } from 'react'
+import { ArrowRight, ArrowUpRight, Check, ChevronDown, Mail, MessageCircle, X } from 'lucide-react'
 import { Reveal } from '@/components/motion'
 
 const whatsapp = 'https://wa.me/2348165212254?text=Hello%20Swift%20Digital%20Services%2C%20I%27d%20like%20to%20discuss%20a%20website'
 const standards = ['Clear access and role permissions', 'Validated inputs and safe error handling', 'Secure connections and careful data handling', 'Backups, performance and accessible interfaces']
 const faqs = [
-  ['How long does a website take?', 'A few weeks is a useful starting point. Timing depends on the number of pages, how quickly content is ready and review speed.'],
+  ['How long does a website take?', 'It depends on the pages and how quickly you send content. We agree a timeline in writing before we start.'],
   ['What information do you need?', 'A short business brief, your services and prices, photos or brand assets, and one person who can review decisions.'],
   ['Is a domain or hosting required?', 'No. We will explain the options and give you guidance before anything is purchased.'],
   ['Can content be updated after launch?', 'Yes. We can agree which content areas you can update, and we will include a walkthrough.'],
@@ -17,41 +17,57 @@ const faqs = [
   ['How will customer data be protected?', 'We use access controls, secure connections and careful handling of project information. The exact safeguards depend on the system and are documented before launch.'],
 ]
 
-function SectionHeading({ label, title, copy, id }: { label: string; title: string; copy: string; id?: string }) {
-  return <div className="section-heading"><Reveal as="p" className="eyebrow">{label}</Reveal><Reveal as="h2" id={id}>{title}</Reveal><Reveal as="p">{copy}</Reveal></div>
+function SectionHeading({ label, title, copy, id }: { label?: string; title: string; copy: string; id?: string }) {
+  return <div className="section-heading">{label && <Reveal as="p" className="eyebrow">{label}</Reveal>}<Reveal as="h2" id={id}>{title}</Reveal><Reveal as="p">{copy}</Reveal></div>
 }
 
 export function EngineeringSection() {
-  const systems = [
-    ['Trade Escrow Protocol', 'Go · gRPC · PostgreSQL · Redis', 'Paystack webhooks and tamper-evident audit log', 'https://github.com/Olajide274/trade-escrow-protocol'],
-    ['WayTrust', 'Go · Next.js', 'Waybill escrow for motor-park clerks', 'https://michael-olajide-portfolio.vercel.app'],
-    ['CheckAm', 'Next.js · PostgreSQL', 'Lost and stolen phone checker', 'https://check-am-kappa.vercel.app'],
-    ['1860 Travels ERP', 'Travel operations case study', 'Workflow design for travel operations', 'https://github.com/Olajide274/1860-travels-erp-case-study'],
-  ]
-  return <Reveal as="section" id="systems" className="section-wrap engineering-section" aria-labelledby="systems-title"><SectionHeading label="ENGINEERING SYSTEMS" title="Engineering systems" copy="These are the fundamentals we bring to every build." id="systems-title" /><Reveal className="system-list" staggerGroup>{systems.map(([name, stack, copy, href],index)=><Reveal key={name} ><a href={href} target="_blank" rel="noreferrer" className="system-item"><span><strong>{name}</strong><small>{stack}</small><p>{copy}</p></span><ArrowUpRight aria-hidden="true" /></a></Reveal>)}</Reveal><Reveal><ul className="engineering-points">{standards.map((item)=><li key={item}><Check aria-hidden="true" />{item}</li>)}</ul></Reveal></Reveal>
+  return <Reveal as="section" id="how-we-build" className="section-wrap engineering-section" aria-labelledby="how-we-build-title"><SectionHeading title="How we build" copy="These are the fundamentals we bring to every build." id="how-we-build-title" /><Reveal><ul className="engineering-points">{standards.map((item)=><li key={item}><Check aria-hidden="true" />{item}</li>)}</ul></Reveal><Reveal className="engineering-portfolio-link"><a className="text-link" href="https://michael-olajide-portfolio.vercel.app" target="_blank" rel="noreferrer">My engineering portfolio <ArrowUpRight aria-hidden="true" /></a></Reveal></Reveal>
 }
 
 export function HowItWorks() {
   const steps = [['01','Talk about the goal','Tell us what your business needs.'],['02','Agree on the scope','We set priorities, content, budget and timeline in writing.'],['03','Build and review','We share a working direction and refine it with your feedback.'],['04','Launch and support','We launch with a handover and a clear support plan.']]
-  return <Reveal as="section" id="process" className="section-wrap process-section" aria-labelledby="process-title"><SectionHeading label="THE PROCESS" title="How it works" copy="A straightforward process, from the first conversation through launch." id="process-title" /><Reveal className="process-grid" staggerGroup>{steps.map(([number,title,copy],index)=><Reveal as="article" className="process-card" key={number} ><span>{number}</span><h3>{title}</h3><p>{copy}</p></Reveal>)}</Reveal></Reveal>
+  const gridRef = useRef<HTMLDivElement>(null)
+  const [activeStep, setActiveStep] = useState(0)
+
+  useEffect(() => {
+    const grid = gridRef.current
+    if (!grid) return
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) {
+      setActiveStep(steps.length)
+      return
+    }
+    const updateProgress = () => {
+      const bounds = grid.getBoundingClientRect()
+      const progress = Math.max(0, Math.min(1, (window.innerHeight - bounds.top) / (window.innerHeight + bounds.height)))
+      setActiveStep(progress * steps.length)
+    }
+    const observer = new IntersectionObserver(updateProgress, { threshold: Array.from({ length: 11 }, (_, index) => index / 10) })
+    observer.observe(grid)
+    updateProgress()
+    return () => observer.disconnect()
+  }, [])
+
+  const timelineProgress = activeStep / steps.length
+  return <Reveal as="section" id="process" className="section-wrap process-section" aria-labelledby="process-title"><SectionHeading label="THE PROCESS" title="How it works" copy="A straightforward process, from the first conversation through launch." id="process-title" /><Reveal staggerGroup><div ref={gridRef} className="process-grid">{steps.map(([number,title,copy],index)=>{const segmentProgress=Math.max(0,Math.min(1,timelineProgress*(steps.length-1)-index));return <div className={`process-step${index <= timelineProgress*(steps.length-1) ? ' is-reached' : ''}`} key={number} style={{'--step-progress':`${segmentProgress*100}%`} as CSSProperties}><span className="process-number">{number}</span><Reveal as="article" className="process-card"><h3>{title}</h3><p>{copy}</p></Reveal></div>})}</div></Reveal></Reveal>
 }
 
 export function Pricing() {
   const plans = [['Landing page','₦150,000','Single page','WhatsApp contact','Mobile-first layout','Google-ready basics'],['Business website','₦350,000','Multi-page','WhatsApp booking or ordering','Google Business Profile setup','Gallery, rooms, menu or products'],['Custom system','₦550,000','Admin dashboard','Bookings, stock or inventory','User accounts','Built around your workflow']]
-  return <Reveal as="section" id="pricing" className="section-wrap pricing-section" aria-labelledby="pricing-title"><SectionHeading label="PRICING" title="Pricing" copy="Starting points to make the first conversation easier. Final pricing depends on scope." id="pricing-title"/><Reveal className="pricing-grid" staggerGroup>{plans.map(([name,price,...features],index)=><Reveal as="article" className="price-card" key={name} ><h3>{name}</h3><p>Starting from</p><strong>{price}</strong><ul>{features.map(feature=><li key={feature}><Check aria-hidden="true"/>{feature}</li>)}</ul><a className="text-link" href="#brief">Discuss this option <ArrowRight aria-hidden="true"/></a></Reveal>)}</Reveal><p className="pricing-note">Domain and hosting guidance included. Final price depends on scope.</p></Reveal>
+  return <Reveal as="section" id="pricing" className="section-wrap pricing-section" aria-labelledby="pricing-title"><SectionHeading title="Pricing" copy="Starting points to make the first conversation easier. Final pricing depends on scope." id="pricing-title"/><Reveal className="pricing-grid" staggerGroup>{plans.map(([name,price,...features],index)=><Reveal as="article" className="price-card" key={name} ><h3>{name}</h3><p>Starting from</p><strong>{price}</strong><ul>{features.map(feature=><li key={feature}><Check aria-hidden="true"/>{feature}</li>)}</ul><a className="text-link" href="#brief">Discuss this option <ArrowRight aria-hidden="true"/></a></Reveal>)}</Reveal><p className="pricing-note">Domain and hosting guidance included. Final price depends on scope.</p></Reveal>
 }
 
 export function AboutSection() {
   const [imageLoaded, setImageLoaded] = useState(false)
-  return <Reveal as="section" id="about" className="section-wrap about-section" aria-labelledby="about-title"><Reveal className="about-photo"><Image src="/images/michael-olajide-david-clear.png" alt="Michael Olajide David, founder of Swift Digital Services" width={480} height={480} sizes="(max-width: 767px) 70vw, 360px" className={`load-fade${imageLoaded ? ' image-loaded' : ''}`} onLoad={() => setImageLoaded(true)} /></Reveal><Reveal className="about-copy" ><p className="eyebrow">ABOUT THE FOUNDER</p><h2 id="about-title">About the founder</h2><p className="about-name">Michael Olajide David</p><p>Michael Olajide David is the founder of Swift Digital Services and a full-stack developer based in Kaduna. His background is a BSc in Physics with Electronics from AFIT, and he leads the engineering on every build.</p><div className="about-links"><a href="https://www.linkedin.com/in/michael-olajide-david-b27859383" target="_blank" rel="noreferrer">LinkedIn <ArrowUpRight /></a><a href="https://github.com/Olajide274" target="_blank" rel="noreferrer">GitHub <ArrowUpRight /></a><a href="https://michael-olajide-portfolio.vercel.app" target="_blank" rel="noreferrer">Engineering portfolio <ArrowUpRight /></a></div></Reveal></Reveal>
+  return <Reveal as="section" id="about" className="section-wrap about-section" aria-labelledby="about-title"><Reveal className="about-photo"><Image src="/images/michael-olajide-david-clear.png" alt="Michael Olajide David, founder of Swift Digital Services" width={480} height={480} sizes="(max-width: 767px) 70vw, 360px" className={`load-fade${imageLoaded ? ' image-loaded' : ''}`} onLoad={() => setImageLoaded(true)} /></Reveal><Reveal className="about-copy" ><h2 id="about-title">About the founder</h2><p className="about-name">Michael Olajide David</p><p>Michael Olajide David is the founder of Swift Digital Services and a full-stack developer based in Kaduna. His background is a BSc in Physics with Electronics from AFIT, and he leads the engineering on every build.</p><div className="about-links"><a href="https://www.linkedin.com/in/michael-olajide-david-b27859383" target="_blank" rel="noreferrer">LinkedIn <ArrowUpRight /></a><a href="https://github.com/Olajide274" target="_blank" rel="noreferrer">GitHub <ArrowUpRight /></a><a href="https://michael-olajide-portfolio.vercel.app" target="_blank" rel="noreferrer">Engineering portfolio <ArrowUpRight /></a></div></Reveal></Reveal>
 }
 
 export function FaqSection() {
-  return <Reveal as="section" id="faq" className="section-wrap faq-section" aria-labelledby="faq-title"><SectionHeading label="FAQ" title="FAQ" copy="Useful details before we talk about your project." id="faq-title"/><Reveal className="faq-list">{faqs.map(([question, answer])=><details key={question}><summary>{question}<ChevronDown aria-hidden="true"/></summary><div className="faq-answer"><p>{answer}</p></div></details>)}</Reveal></Reveal>
+  return <Reveal as="section" id="faq" className="section-wrap faq-section" aria-labelledby="faq-title"><SectionHeading title="FAQ" copy="Useful details before we talk about your project." id="faq-title"/><Reveal className="faq-list">{faqs.map(([question, answer])=><details key={question}><summary>{question}<ChevronDown aria-hidden="true"/></summary><div className="faq-answer"><p>{answer}</p></div></details>)}</Reveal></Reveal>
 }
 
 export function ContactSection() {
-  return <Reveal as="section" id="contact" className="section-wrap contact-section" aria-labelledby="contact-title"><Reveal><p className="eyebrow">CONTACT</p><h2 id="contact-title">Contact</h2><p>Tell us what you need to build. We&apos;ll review this and reply with scope and a quote.</p></Reveal><Reveal className="contact-actions"><a className="button button-primary" href={whatsapp} target="_blank" rel="noreferrer"><MessageCircle aria-hidden="true"/> Chat on WhatsApp <ArrowUpRight aria-hidden="true"/></a><a className="contact-email" href="mailto:swiftdigitalservices00@gmail.com">swiftdigitalservices00@gmail.com</a></Reveal></Reveal>
+  return <Reveal as="section" id="contact" className="section-wrap contact-section" aria-labelledby="contact-title"><Reveal className="contact-copy"><h2 id="contact-title">Contact</h2><p>Tell us what you need to build. We&apos;ll review this and reply with scope and a quote.</p></Reveal><Reveal className="contact-actions"><a className="button button-primary" href={whatsapp} target="_blank" rel="noreferrer"><MessageCircle aria-hidden="true"/> Chat on WhatsApp <ArrowUpRight aria-hidden="true"/></a><div className="contact-email-stack"><a className="contact-email-row" href="mailto:info@swiftdigitalservices.com.ng"><Mail aria-hidden="true"/><span className="contact-email-copy"><strong>Email</strong><span>info@swiftdigitalservices.com.ng</span></span></a><a className="contact-email-row" href="mailto:swiftdigitalservices00@gmail.com"><Mail aria-hidden="true"/><span className="contact-email-copy"><strong>Alternative email</strong><span>swiftdigitalservices00@gmail.com</span></span></a></div></Reveal></Reveal>
 }
 
 export function ConsentNotice() {
