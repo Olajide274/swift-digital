@@ -2,7 +2,7 @@ import Link from 'next/link'
 
 const pages = {
   privacy: { title: 'Privacy Policy', sections: [
-    ['Introduction and who we are', 'Swift Digital Services is a software company based in Kaduna, Nigeria. Contact us at swiftdigitalservices00@gmail.com.'],
+    ['Introduction and who we are', 'Swift Digital Services is a software company based in Kaduna, Nigeria. Contact us at info@swiftdigitalservices.com.ng.'],
     ['Information we collect', 'We collect information you provide through project enquiries, basic technical data, and cookie preferences.'],
     ['Why we collect it', 'We use this information to respond to enquiries, deliver agreed services, maintain security and understand site usage only when analytics is permitted.'],
     ['Legal basis', 'Depending on context, we process information based on consent, contract or legitimate interest under the Nigeria Data Protection Act 2023.'],
@@ -13,7 +13,7 @@ const pages = {
     ['International transfers', 'Some providers may process data outside Nigeria; we rely on applicable safeguards and provider terms.'],
     ['Children', 'Our site is not directed to children and we do not knowingly collect children’s personal data.'],
     ['Changes to this policy', 'We may update this policy as our services change.'],
-    ['Data requests', 'Email us at swiftdigitalservices00@gmail.com for privacy requests.'],
+    ['Data requests', 'Email us at info@swiftdigitalservices.com.ng for privacy requests.'],
   ] },
   terms: { title: 'Terms & Conditions', sections: [
     ['Acceptance', 'Using this site does not create a service contract. A written project agreement between you and us governs commissioned work.'],
@@ -28,7 +28,7 @@ const pages = {
     ['Limitation of liability', 'We record any applicable limitations in the project agreement and interpret them under applicable law.'],
     ['Termination', 'We agree termination terms and payment for completed work in the project contract.'],
     ['Governing law', 'These terms are governed by the laws of the Federal Republic of Nigeria. You and we should first discuss disputes in good faith.'],
-    ['Contact', 'Email us at swiftdigitalservices00@gmail.com.'],
+    ['Contact', 'Email us at info@swiftdigitalservices.com.ng.'],
   ] },
   cookies: { title: 'Cookie Policy', sections: [
     ['What cookies are', 'Cookies are small files stored by your browser to remember preferences or support site functionality. We use them to keep core features working and remember your choices.'],
@@ -36,6 +36,7 @@ const pages = {
     ['Cookie table', 'swift-consent | Remember your choice | Essential preference | Until cleared or updated | Swift Digital Services'],
     ['Change your preferences', 'Use the Manage cookie preferences control in the footer to update your choice.'],
     ['Clear cookies', 'You can clear site data in your browser privacy settings. The exact steps vary between Chrome, Safari, Firefox and Edge.'],
+    ['Contact', 'Email us at info@swiftdigitalservices.com.ng for cookie questions.'],
   ] },
 } as const
 

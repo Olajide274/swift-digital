@@ -100,12 +100,12 @@ export function BriefBuilder() {
 
   function sendByEmail() {
     if (!canSendBrief()) return
-    window.location.href = `mailto:swiftdigitalservices00@gmail.com?subject=${encodeURIComponent('Project brief — ' + (projectType || 'New project'))}&body=${encodeURIComponent(summary)}`
+    window.location.href = `mailto:info@swiftdigitalservices.com.ng?subject=${encodeURIComponent('Project brief — ' + (projectType || 'New project'))}&body=${encodeURIComponent(summary)}`
   }
 
   return (
     <section id="brief" className="brief-section section-wrap" aria-labelledby="brief-title">
-      <div className="brief-heading"><p className="section-index">START A PROJECT</p><h2 id="brief-title">Start a project</h2><p>Answer a few questions and prepare your project brief.</p></div>
+      <div className="brief-heading"><h2 id="brief-title">Start a project</h2><p>Answer a few questions and prepare your project brief.</p></div>
       <div className="brief-layout">
         <StepProgress step={step} />
         <div className="brief-form-panel glass-card">

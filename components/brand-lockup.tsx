@@ -8,7 +8,7 @@ export function BrandLockup({ size = 'standard' }: { size?: 'standard' | 'large'
       <Image src="/swift-mark-512.png" alt="" width={size === 'large' ? 44 : 32} height={size === 'large' ? 44 : 32} priority />
       <span className="brand-copy">
         <strong>SWIFT DIGITAL SERVICES</strong>
-        <small>Building fast and reliable solutions</small>
+        <small>Websites and business software</small>
       </span>
     </a>
   )

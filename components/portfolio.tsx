@@ -5,6 +5,8 @@ import { useEffect, useRef, useState, type MouseEvent } from 'react'
 import { MotionRoot, Reveal } from '@/components/motion'
 import { ArrowRight, ArrowUpRight, Menu, X } from 'lucide-react'
 import { BrandLockup } from '@/components/brand-lockup'
+import { ThemeToggle } from '@/components/theme-toggle'
+import type { WorkProject } from '@/lib/content'
 import { BriefBuilder } from '@/components/brief-builder'
 import { SelectedWork } from '@/components/selected-work'
 import { ProductShowcase } from '@/components/product-showcase'
@@ -13,7 +15,7 @@ import { browserAddress, VILLA_URL } from '@/lib/links'
 import { motionTokens } from '@/lib/motion'
 
 const whatsapp = 'https://wa.me/2348165212254?text=Hello%20Swift%20Digital%20Services%2C%20I%27d%20like%20to%20discuss%20a%20website'
-const navItems = [{label:'Work',href:'#work'},{label:'Products',href:'#products'},{label:'Engineering',href:'#systems'},{label:'Pricing',href:'#pricing'}]
+const navItems = [{label:'Work',href:'#work'},{label:'Products',href:'#products'},{label:'How we build',href:'#how-we-build'},{label:'Pricing',href:'#pricing'}]
 
 function SiteHeader() {
   const [open, setOpen] = useState(false)
@@ -44,7 +46,7 @@ function SiteHeader() {
 
   useEffect(() => {
     if (!open) {
-      if (wasOpenRef.current && window.matchMedia('(max-width: 767px)').matches) toggleRef.current?.focus()
+      if (wasOpenRef.current && window.matchMedia('(max-width: 1023px)').matches) toggleRef.current?.focus()
       wasOpenRef.current = false
       return
     }
@@ -80,7 +82,7 @@ function SiteHeader() {
   }, [open])
 
   useEffect(() => {
-    const desktopBreakpoint = window.matchMedia('(min-width: 768px)')
+    const desktopBreakpoint = window.matchMedia('(min-width: 1024px)')
     const closeOnDesktop = () => {
       if (desktopBreakpoint.matches && open) setOpen(false)
     }
@@ -122,13 +124,16 @@ function SiteHeader() {
     <>
     <header className={`site-header${scrolled ? ' is-scrolled' : ''}`}>
       <BrandLockup />
-      <nav className="desktop-nav hidden md:flex" aria-label="Main navigation">{navItems.map((item) => <a key={item.href} href={item.href}>{item.label}</a>)}</nav>
-      <a className="header-cta hidden md:inline-flex" href="#brief">Start a project <ArrowRight /></a>
-      <button ref={toggleRef} className="menu-toggle grid md:hidden" type="button" aria-label="Open navigation" aria-expanded={open} aria-controls="mobile-drawer" onClick={() => setOpen((value) => !value)}><Menu /></button>
+      <nav className="desktop-nav hidden lg:flex" aria-label="Main navigation">{navItems.map((item) => <a key={item.href} href={item.href}>{item.label}</a>)}</nav>
+      <div className="header-actions">
+        <a className="header-cta hidden lg:inline-flex" href="#brief">Start a project <ArrowRight /></a>
+        <ThemeToggle />
+        <button ref={toggleRef} className="menu-toggle grid lg:hidden" type="button" aria-label="Open navigation" aria-expanded={open} aria-controls="mobile-drawer" onClick={() => setOpen((value) => !value)}><Menu /></button>
+      </div>
       <span className="nav-scroll-progress" aria-hidden="true" style={{ transform: `scaleX(${scrollProgress})` }} />
     </header>
-      <button className={`mobile-backdrop md:hidden${open ? ' is-open' : ''}`} type="button" aria-label="Dismiss navigation backdrop" tabIndex={-1} onClick={closeDrawer} />
-      <div className={`mobile-drawer md:hidden${open ? ' is-open' : ''}`} id="mobile-drawer" role="dialog" aria-modal="true" aria-label="Mobile navigation" aria-hidden={!open} inert={!open}>
+      <button className={`mobile-backdrop lg:hidden${open ? ' is-open' : ''}`} type="button" aria-label="Dismiss navigation backdrop" tabIndex={-1} onClick={closeDrawer} />
+      <div className={`mobile-drawer lg:hidden${open ? ' is-open' : ''}`} id="mobile-drawer" role="dialog" aria-modal="true" aria-label="Mobile navigation" aria-hidden={!open} inert={!open}>
         <div className="drawer-top">
           <BrandLockup />
           <button ref={closeRef} className="icon-button" type="button" onClick={closeDrawer} aria-label="Close navigation"><X /></button>
@@ -168,9 +173,9 @@ function Hero() {
     return () => { active = false }
   }, [heroImageLoaded, introFinished])
 
-  return <Reveal as="section" className="hero section-wrap" aria-labelledby="hero-title" ready={heroReady}><div className="hero-copy"><Reveal as="p" className="eyebrow">Software company, Kaduna</Reveal><Reveal as="h1" id="hero-title" duration={motionTokens.duration.heroLine}>Websites and software that turn visitors into customers.</Reveal><Reveal as="p" className="hero-description" delay={motionTokens.heroContentDelay - motionTokens.stagger}>We build reliable websites and business systems that help customers find, book and buy.</Reveal><Reveal className="hero-actions" delay={motionTokens.heroContentDelay - motionTokens.stagger * 2}><a className="button button-primary" href="#brief">Start a project <ArrowRight/></a><a className="button button-secondary" href={whatsapp} target="_blank" rel="noreferrer">Chat on WhatsApp <ArrowUpRight/></a></Reveal><Reveal as="p" className="hero-subline">Websites, web apps and business systems for Nigerian companies.</Reveal></div><Reveal className="hero-visual" ariaLabel={`Villa Engracia Suites website preview at ${browserAddress(VILLA_URL)}`}><div className="hero-browser"><div className="browser-chrome"><span className="window-dots"><i/><i/><i/></span><span className="browser-address">{browserAddress(VILLA_URL)}</span><span className="browser-arrow">↗</span></div><div className="browser-image"><Image src="/work/villa-engracia-desktop.png" alt={`${browserAddress(VILLA_URL)} — Villa Engracia Suites desktop website`} fill priority sizes="(max-width: 767px) 100vw, 55vw" className={`load-fade${heroImageLoaded ? ' image-loaded' : ''}`} onLoad={() => { setHeroImageLoaded(true); window.dispatchEvent(new Event('swift:hero-image-loaded')) }}/></div></div><div className="hero-phone hero-phone-kace"><Image src="/work/kace-mobile.png" alt="Kacé mobile website" fill sizes="155px" className="load-fade" onLoad={(event) => event.currentTarget.classList.add('image-loaded')}/></div><div className="hero-phone hero-phone-btc"><Image src="/work/btc-essential-mobile.png" alt="BTC Essential mobile storefront" fill sizes="155px" className="load-fade" onLoad={(event) => event.currentTarget.classList.add('image-loaded')}/></div></Reveal></Reveal>
+  return <Reveal as="section" className="hero section-wrap" aria-labelledby="hero-title" ready={heroReady}><div className="hero-copy"><Reveal as="p" className="eyebrow">Software company, Kaduna</Reveal><Reveal as="h1" id="hero-title" duration={motionTokens.duration.heroLine}>Websites and software that turn visitors into customers.</Reveal><Reveal as="p" className="hero-description" delay={motionTokens.heroContentDelay - motionTokens.stagger}>We build websites and business systems that help your customers find you, book and pay.</Reveal><Reveal className="hero-actions" delay={motionTokens.heroContentDelay - motionTokens.stagger * 2}><a className="button button-primary" href="#brief">Start a project <ArrowRight/></a><a className="button button-secondary" href={whatsapp} target="_blank" rel="noreferrer">Chat on WhatsApp <ArrowUpRight/></a></Reveal><Reveal as="p" className="hero-subline">Websites, web apps and business systems for Nigerian companies.</Reveal></div><Reveal className="hero-visual" ariaLabel={`Villa Engracia Suites website preview at ${browserAddress(VILLA_URL)}`}><div className="hero-browser"><div className="browser-chrome"><span className="window-dots"><i/><i/><i/></span><span className="browser-address">{browserAddress(VILLA_URL)}</span><span className="browser-arrow">↗</span></div><div className="browser-image"><Image src="/work/villa-engracia-desktop.png" alt={`${browserAddress(VILLA_URL)} — Villa Engracia Suites desktop website`} fill priority sizes="(max-width: 767px) 100vw, 55vw" className={`load-fade${heroImageLoaded ? ' image-loaded' : ''}`} onLoad={() => { setHeroImageLoaded(true); window.dispatchEvent(new Event('swift:hero-image-loaded')) }}/></div></div><div className="hero-phone hero-phone-kace"><Image src="/work/kace-mobile.png" alt="Kacé mobile website" fill sizes="155px" className="load-fade" onLoad={(event) => event.currentTarget.classList.add('image-loaded')}/></div><div className="hero-phone hero-phone-btc"><Image src="/work/btc-essential-mobile.png" alt="BTC Essential mobile storefront" fill sizes="155px" className="load-fade" onLoad={(event) => event.currentTarget.classList.add('image-loaded')}/></div></Reveal></Reveal>
 }
 
 function IntroReveal(){const[visible,setVisible]=useState(false);useEffect(()=>{const finish=()=>window.dispatchEvent(new Event('swift:intro-finished'));if(window.matchMedia('(prefers-reduced-motion: reduce)').matches||sessionStorage.getItem('swift-intro-seen')){window.setTimeout(finish,0);return}setVisible(true);sessionStorage.setItem('swift-intro-seen','1');const timer=window.setTimeout(finish,1200);return()=>window.clearTimeout(timer)},[]);return visible?<div className="intro-reveal" aria-hidden="true" onAnimationEnd={(event)=>{if(event.target!==event.currentTarget)return;window.dispatchEvent(new Event('swift:intro-finished'));setVisible(false)}}><Image src="/swift-mark-512.png" alt="" width={128} height={128} priority className="intro-logo"/></div>:null}
 
-export function Portfolio(){return <MotionRoot><IntroReveal/><SiteHeader/><main id="top"><Hero/><SelectedWork/><ProductShowcase/><EngineeringSection/><BriefBuilder/><HowItWorks/><Pricing/><AboutSection/><FaqSection/><ContactSection/></main><Reveal as="footer" className="site-footer section-wrap"><BrandLockup size="large"/><nav className="footer-links" aria-label="Footer navigation"><a href="#work">Work</a><a href="#products">Products</a><a href="#pricing">Pricing</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/cookies">Cookies</a><a href="mailto:swiftdigitalservices00@gmail.com">Email</a></nav><ConsentNotice/><span className="copyright">© 2026 Swift Digital Services, Kaduna. Building fast and reliable solutions.</span></Reveal></MotionRoot>}
+export function Portfolio({ projects }: { projects: WorkProject[] }){return <MotionRoot><IntroReveal/><SiteHeader/><main id="top"><Hero/><SelectedWork projects={projects}/><ProductShowcase/><EngineeringSection/><BriefBuilder/><HowItWorks/><Pricing/><AboutSection/><FaqSection/><ContactSection/></main><Reveal as="footer" className="site-footer section-wrap"><BrandLockup size="large"/><nav className="footer-links" aria-label="Footer navigation"><a href="#work">Work</a><a href="#products">Products</a><a href="#pricing">Pricing</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/cookies">Cookies</a><a href="mailto:info@swiftdigitalservices.com.ng">Email</a></nav><ConsentNotice/><span className="copyright">© 2026 Swift Digital Services, Kaduna. Websites and business software.</span></Reveal></MotionRoot>}
