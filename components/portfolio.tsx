@@ -37,7 +37,8 @@ function SiteHeader() {
     window.setTimeout(() => {
       const section = document.querySelector<HTMLElement>(href)
       if (section) {
-        const top = section.getBoundingClientRect().top + window.scrollY - 64
+        const headerOffset = (document.querySelector<HTMLElement>('.site-header')?.getBoundingClientRect().height ?? 64) + 12
+        const top = section.getBoundingClientRect().top + window.scrollY - headerOffset
         window.scrollTo({ top, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
       }
       window.history.replaceState(null, '', href)
@@ -105,9 +106,10 @@ function SiteHeader() {
     const sections = navItems.map(({ href }) => document.querySelector<HTMLElement>(href)).filter((section): section is HTMLElement => Boolean(section))
     if (!sections.length) return
     const updateActiveSection = () => {
+      const headerOffset = (document.querySelector<HTMLElement>('.site-header')?.getBoundingClientRect().height ?? 64) + 12
       const current = sections.filter((section) => {
         const bounds = section.getBoundingClientRect()
-        return bounds.top <= 64 && bounds.bottom > 64
+        return bounds.top <= headerOffset && bounds.bottom > headerOffset
       }).at(-1)
       setActiveSection(current ? `#${current.id}` : '')
     }

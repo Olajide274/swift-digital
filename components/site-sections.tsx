@@ -2,7 +2,7 @@
 
 import Image from 'next/image'
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
-import { ArrowRight, ArrowUpRight, Check, ChevronDown, MessageCircle, X } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, Check, ChevronDown, Mail, MessageCircle, X } from 'lucide-react'
 import { Reveal } from '@/components/motion'
 
 const whatsapp = 'https://wa.me/2348165212254?text=Hello%20Swift%20Digital%20Services%2C%20I%27d%20like%20to%20discuss%20a%20website'
@@ -40,7 +40,7 @@ export function HowItWorks() {
     const updateProgress = () => {
       const bounds = grid.getBoundingClientRect()
       const progress = Math.max(0, Math.min(1, (window.innerHeight - bounds.top) / (window.innerHeight + bounds.height)))
-      setActiveStep(Math.ceil(progress * steps.length))
+      setActiveStep(progress * steps.length)
     }
     const observer = new IntersectionObserver(updateProgress, { threshold: Array.from({ length: 11 }, (_, index) => index / 10) })
     observer.observe(grid)
@@ -48,7 +48,8 @@ export function HowItWorks() {
     return () => observer.disconnect()
   }, [])
 
-  return <Reveal as="section" id="process" className="section-wrap process-section" aria-labelledby="process-title"><SectionHeading label="THE PROCESS" title="How it works" copy="A straightforward process, from the first conversation through launch." id="process-title" /><Reveal staggerGroup><div ref={gridRef} className="process-grid"><div className="process-track" aria-hidden="true" style={{ '--process-progress': activeStep / steps.length } as CSSProperties} />{steps.map(([number,title,copy],index)=><Reveal as="article" className={`process-card${index < activeStep ? ' is-reached' : ''}`} key={number} ><span>{number}</span><h3>{title}</h3><p>{copy}</p></Reveal>)}</div></Reveal></Reveal>
+  const timelineProgress = activeStep / steps.length
+  return <Reveal as="section" id="process" className="section-wrap process-section" aria-labelledby="process-title"><SectionHeading label="THE PROCESS" title="How it works" copy="A straightforward process, from the first conversation through launch." id="process-title" /><Reveal staggerGroup><div ref={gridRef} className="process-grid">{steps.map(([number,title,copy],index)=>{const segmentProgress=Math.max(0,Math.min(1,timelineProgress*(steps.length-1)-index));return <div className={`process-step${index <= timelineProgress*(steps.length-1) ? ' is-reached' : ''}`} key={number} style={{'--step-progress':`${segmentProgress*100}%`} as CSSProperties}><span className="process-number">{number}</span><Reveal as="article" className="process-card"><h3>{title}</h3><p>{copy}</p></Reveal></div>})}</div></Reveal></Reveal>
 }
 
 export function Pricing() {
@@ -66,7 +67,7 @@ export function FaqSection() {
 }
 
 export function ContactSection() {
-  return <Reveal as="section" id="contact" className="section-wrap contact-section" aria-labelledby="contact-title"><Reveal><h2 id="contact-title">Contact</h2><p>Tell us what you need to build. We&apos;ll review this and reply with scope and a quote.</p></Reveal><Reveal className="contact-actions"><a className="button button-primary" href={whatsapp} target="_blank" rel="noreferrer"><MessageCircle aria-hidden="true"/> Chat on WhatsApp <ArrowUpRight aria-hidden="true"/></a><div className="contact-email-stack"><a className="contact-email" href="mailto:info@swiftdigitalservices.com.ng">info@swiftdigitalservices.com.ng</a><p className="contact-alternative"><span>Alternative email</span><a href="mailto:swiftdigitalservices00@gmail.com">swiftdigitalservices00@gmail.com</a></p></div></Reveal></Reveal>
+  return <Reveal as="section" id="contact" className="section-wrap contact-section" aria-labelledby="contact-title"><Reveal className="contact-copy"><h2 id="contact-title">Contact</h2><p>Tell us what you need to build. We&apos;ll review this and reply with scope and a quote.</p></Reveal><Reveal className="contact-actions"><a className="button button-primary" href={whatsapp} target="_blank" rel="noreferrer"><MessageCircle aria-hidden="true"/> Chat on WhatsApp <ArrowUpRight aria-hidden="true"/></a><div className="contact-email-stack"><a className="contact-email-row" href="mailto:info@swiftdigitalservices.com.ng"><Mail aria-hidden="true"/><span className="contact-email-copy"><strong>Email</strong><span>info@swiftdigitalservices.com.ng</span></span></a><a className="contact-email-row" href="mailto:swiftdigitalservices00@gmail.com"><Mail aria-hidden="true"/><span className="contact-email-copy"><strong>Alternative email</strong><span>swiftdigitalservices00@gmail.com</span></span></a></div></Reveal></Reveal>
 }
 
 export function ConsentNotice() {
