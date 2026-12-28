@@ -33,7 +33,7 @@ export function SelectedWork({ projects }: { projects: WorkProject[] }) {
       </a>
     </Reveal>
     <Reveal className="work-grid" staggerGroup>{others.map((project, index) => <Reveal as="article" className="project-card work-tile" key={project.name} >
-      <a className="tile-visual" href={project.url} target="_blank" rel="noreferrer" aria-label={`Visit ${project.name} at ${browserAddress(project.url)}`}><BrowserFrame src={project.desktop} url={project.url} alt={`${browserAddress(project.url)} — ${project.name} homepage screenshot`} /></a>
+      <a className="tile-visual" href={project.url} target="_blank" rel="noreferrer" aria-label={`Visit ${project.name} at ${browserAddress(project.url)}`}><BrowserFrame src={project.desktop} url={project.url} alt={`${browserAddress(project.url)} — ${project.name} homepage screenshot`} />{project.mobile && <BrowserFrame src={project.mobile} url={project.url} alt={`${browserAddress(project.url)} — ${project.name} mobile homepage screenshot`} mobile />}</a>
       <div className="tile-copy"><span className="project-label">{project.label}</span><h3>{project.name}</h3><p>{project.description}</p><a className="text-link" href={project.url} target="_blank" rel="noreferrer">Visit site <ArrowUpRight aria-hidden="true" /></a></div>
     </Reveal>)}</Reveal>
   </Reveal>

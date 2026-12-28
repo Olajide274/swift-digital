@@ -1,7 +1,7 @@
 'use client'
 
 import Image from 'next/image'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { ArrowRight, ArrowUpRight, Check, ChevronDown, MessageCircle, X } from 'lucide-react'
 import { Reveal } from '@/components/motion'
 
@@ -27,7 +27,28 @@ export function EngineeringSection() {
 
 export function HowItWorks() {
   const steps = [['01','Talk about the goal','Tell us what your business needs.'],['02','Agree on the scope','We set priorities, content, budget and timeline in writing.'],['03','Build and review','We share a working direction and refine it with your feedback.'],['04','Launch and support','We launch with a handover and a clear support plan.']]
-  return <Reveal as="section" id="process" className="section-wrap process-section" aria-labelledby="process-title"><SectionHeading label="THE PROCESS" title="How it works" copy="A straightforward process, from the first conversation through launch." id="process-title" /><Reveal className="process-grid" staggerGroup>{steps.map(([number,title,copy],index)=><Reveal as="article" className="process-card" key={number} ><span>{number}</span><h3>{title}</h3><p>{copy}</p></Reveal>)}</Reveal></Reveal>
+  const gridRef = useRef<HTMLDivElement>(null)
+  const [activeStep, setActiveStep] = useState(0)
+
+  useEffect(() => {
+    const grid = gridRef.current
+    if (!grid) return
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) {
+      setActiveStep(steps.length)
+      return
+    }
+    const updateProgress = () => {
+      const bounds = grid.getBoundingClientRect()
+      const progress = Math.max(0, Math.min(1, (window.innerHeight - bounds.top) / (window.innerHeight + bounds.height)))
+      setActiveStep(Math.ceil(progress * steps.length))
+    }
+    const observer = new IntersectionObserver(updateProgress, { threshold: Array.from({ length: 11 }, (_, index) => index / 10) })
+    observer.observe(grid)
+    updateProgress()
+    return () => observer.disconnect()
+  }, [])
+
+  return <Reveal as="section" id="process" className="section-wrap process-section" aria-labelledby="process-title"><SectionHeading label="THE PROCESS" title="How it works" copy="A straightforward process, from the first conversation through launch." id="process-title" /><Reveal staggerGroup><div ref={gridRef} className="process-grid"><div className="process-track" aria-hidden="true" style={{ '--process-progress': activeStep / steps.length } as CSSProperties} />{steps.map(([number,title,copy],index)=><Reveal as="article" className={`process-card${index < activeStep ? ' is-reached' : ''}`} key={number} ><span>{number}</span><h3>{title}</h3><p>{copy}</p></Reveal>)}</div></Reveal></Reveal>
 }
 
 export function Pricing() {

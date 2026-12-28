@@ -150,10 +150,15 @@ function SiteHeader() {
   )
 }
 
+const heroBuild = { name: 'Villa Engracia', url: VILLA_URL, image: '/work/villa-engracia-desktop.png', alt: 'Villa Engracia Suites website' }
+
 function Hero() {
   const [introFinished, setIntroFinished] = useState(false)
   const [heroImageLoaded, setHeroImageLoaded] = useState(false)
   const [heroReady, setHeroReady] = useState(false)
+  const [buildStarted, setBuildStarted] = useState(false)
+  const browserRef = useRef<HTMLDivElement>(null)
+  const build = heroBuild
 
   useEffect(() => {
     const finishIntro = () => setIntroFinished(true)
@@ -173,7 +178,25 @@ function Hero() {
     return () => { active = false }
   }, [heroImageLoaded, introFinished])
 
-  return <Reveal as="section" className="hero section-wrap" aria-labelledby="hero-title" ready={heroReady}><div className="hero-copy"><Reveal as="p" className="eyebrow">Software company, Kaduna</Reveal><Reveal as="h1" id="hero-title" duration={motionTokens.duration.heroLine}>Websites and software that turn visitors into customers.</Reveal><Reveal as="p" className="hero-description" delay={motionTokens.heroContentDelay - motionTokens.stagger}>We build websites and business systems that help your customers find you, book and pay.</Reveal><Reveal className="hero-actions" delay={motionTokens.heroContentDelay - motionTokens.stagger * 2}><a className="button button-primary" href="#brief">Start a project <ArrowRight/></a><a className="button button-secondary" href={whatsapp} target="_blank" rel="noreferrer">Chat on WhatsApp <ArrowUpRight/></a></Reveal><Reveal as="p" className="hero-subline">Websites, web apps and business systems for Nigerian companies.</Reveal></div><Reveal className="hero-visual" ariaLabel={`Villa Engracia Suites website preview at ${browserAddress(VILLA_URL)}`}><div className="hero-browser"><div className="browser-chrome"><span className="window-dots"><i/><i/><i/></span><span className="browser-address">{browserAddress(VILLA_URL)}</span><span className="browser-arrow">↗</span></div><div className="browser-image"><Image src="/work/villa-engracia-desktop.png" alt={`${browserAddress(VILLA_URL)} — Villa Engracia Suites desktop website`} fill priority sizes="(max-width: 767px) 100vw, 55vw" className={`load-fade${heroImageLoaded ? ' image-loaded' : ''}`} onLoad={() => { setHeroImageLoaded(true); window.dispatchEvent(new Event('swift:hero-image-loaded')) }}/></div></div><div className="hero-phone hero-phone-kace"><Image src="/work/kace-mobile.png" alt="Kacé mobile website" fill sizes="155px" className="load-fade" onLoad={(event) => event.currentTarget.classList.add('image-loaded')}/></div><div className="hero-phone hero-phone-btc"><Image src="/work/btc-essential-mobile.png" alt="BTC Essential mobile storefront" fill sizes="155px" className="load-fade" onLoad={(event) => event.currentTarget.classList.add('image-loaded')}/></div></Reveal></Reveal>
+  useEffect(() => {
+    const browser = browserRef.current
+    if (!browser) return
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    if (reducedMotion || !('IntersectionObserver' in window)) {
+      setBuildStarted(true)
+      return
+    }
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) {
+        setBuildStarted(true)
+        observer.disconnect()
+      }
+    }, { threshold: 0.2 })
+    observer.observe(browser)
+    return () => observer.disconnect()
+  }, [])
+
+  return <Reveal as="section" className="hero section-wrap" aria-labelledby="hero-title" ready={heroReady}><div className="hero-copy"><Reveal as="h1" id="hero-title" duration={motionTokens.duration.heroLine}>Websites and software that turn visitors into customers.</Reveal><Reveal as="p" className="hero-description" delay={motionTokens.heroContentDelay - motionTokens.stagger}>We build websites and business systems that help your customers find you, book and pay.</Reveal><Reveal className="hero-actions" delay={motionTokens.heroContentDelay - motionTokens.stagger * 2}><a className="button button-primary" href="#brief">Start a project <ArrowRight/></a><a className="button button-secondary" href={whatsapp} target="_blank" rel="noreferrer">Chat on WhatsApp <ArrowUpRight/></a></Reveal><Reveal as="p" className="hero-subline">Websites, web apps and business systems for Nigerian companies.</Reveal></div><Reveal className="hero-visual" ariaLabel={`${build.name} website preview at ${browserAddress(build.url)}`}><div ref={browserRef} className={`hero-browser hero-browser-build${buildStarted ? ' is-building' : ''}`}><div className="browser-chrome"><span className="window-dots"><i/><i/><i/></span><span className="browser-address">{browserAddress(build.url)}</span><span className="browser-arrow">↗</span></div><div className="browser-image hero-build-screen"><Image src={build.image} alt={`${browserAddress(build.url)} — ${build.alt}`} fill priority sizes="(max-width: 767px) 100vw, 55vw" className={`hero-build-base load-fade${heroImageLoaded ? ' image-loaded' : ''}`} onLoad={() => { setHeroImageLoaded(true); window.dispatchEvent(new Event('swift:hero-image-loaded')) }}/><div className="build-wireframe" aria-hidden="true"><i/><i/><i/><i/><i/></div>{[0, 1, 2, 3].map((layer) => <div className={`build-reveal build-reveal-${layer}`} key={layer} aria-hidden="true"><Image src={build.image} alt="" fill sizes="(max-width: 767px) 100vw, 55vw" /></div>)}</div></div><div className="hero-phone hero-phone-kace"><Image src="/work/kace-mobile.png" alt="Kacé mobile website" fill sizes="155px" className="load-fade" onLoad={(event) => event.currentTarget.classList.add('image-loaded')}/></div><div className="hero-phone hero-phone-btc"><Image src="/work/btc-essential-mobile.png" alt="BTC Essential mobile storefront" fill sizes="155px" className="load-fade" onLoad={(event) => event.currentTarget.classList.add('image-loaded')}/></div></Reveal></Reveal>
 }
 
 function IntroReveal(){const[visible,setVisible]=useState(false);useEffect(()=>{const finish=()=>window.dispatchEvent(new Event('swift:intro-finished'));if(window.matchMedia('(prefers-reduced-motion: reduce)').matches||sessionStorage.getItem('swift-intro-seen')){window.setTimeout(finish,0);return}setVisible(true);sessionStorage.setItem('swift-intro-seen','1');const timer=window.setTimeout(finish,1200);return()=>window.clearTimeout(timer)},[]);return visible?<div className="intro-reveal" aria-hidden="true" onAnimationEnd={(event)=>{if(event.target!==event.currentTarget)return;window.dispatchEvent(new Event('swift:intro-finished'));setVisible(false)}}><Image src="/swift-mark-512.png" alt="" width={128} height={128} priority className="intro-logo"/></div>:null}
